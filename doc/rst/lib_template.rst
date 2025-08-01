@@ -19,50 +19,57 @@ Sub-section 1
 
 sub-section 1 text
 
-********
-Examples
-********
 
-Building
-========
+*******************
+Example application
+*******************
 
-The following section assumes that the `XMOS XTC tools <https://www.xmos.com/software-tools/>`_ has
-been downloaded and installed (see `README` for required version).
+Building the example
+====================
 
-Installation instructions can be found `here <https://xmos.com/xtc-install-guide>`_. Particular
-attention should be paid to the section `Installation of required third-party tools
-<https://www.xmos.com/documentation/XM-014363-PC-10/html/installation/install-configure/install-tools/install_prerequisites.html>`_.
+This section assumes that the `XMOS XTC Tools <https://www.xmos.com/software-tools/>`_ have been
+downloaded and installed. The required version is specified in the accompanying ``README``.
 
-The application uses the `XMOS` build and dependency system, `xcommon-cmake <https://www.xmos.com/file/xcommon-cmake-documentation/?version=latest>`_. `xcommon-cmake`
-is bundled with the `XMOS` XTC tools.
+Installation instructions can be found `here <https://xmos.com/xtc-install-guide>`_.
 
-To configure the build, run the following from an XTC command prompt:
+Special attention should be paid to the section on
+`Installation of Required Third-Party Tools <https://www.xmos.com/documentation/XM-014363-PC/html/installation/install-configure/install-tools/install_prerequisites.html>`_.
 
-.. code-block:: console
+The application is built using the `xcommon-cmake <https://www.xmos.com/file/xcommon-cmake-documentation/?version=latest>`_
+build system, which is provided with the XTC tools and is based on `CMake <https://cmake.org/>`_.
 
-  cd examples
-  cd app_template
-  cmake -G "Unix Makefiles" -B build
+The ``lib_template`` software ZIP package should be downloaded and extracted to a chosen working
+directory.
 
-Any missing dependencies will be downloaded by the build system at this configure step.
+To configure the build, the following commands should be run from an XTC command prompt::
 
-Finally, the application binaries can be built using ``xmake``:
+    cd lib_template/examples/app_template
+    cmake -G "Unix Makefiles" -B build
 
-.. code-block:: console
+If any dependencies are missing they will be retrieved automatically during this step.
 
-  xmake -j -C build
+The application binaries should then be built using ``xmake``::
 
-Running
-=======
+    xmake -j -C build
 
-To run the application return to the ``/examples/app_template`` directory and run the following
-command:
+Binary artifacts (.xe files) will be generated under the appropriate subdirectories of the
+``app_template/bin`` directory — one for each supported build configuration.
 
-.. code-block:: console
+For subsequent builds, the ``cmake`` step may be omitted.
+If ``CMakeLists.txt`` or other build files are modified, ``cmake`` will be re-run automatically
+by ``xmake`` as needed.
 
-  xrun --xscope bin/app_template.xe
+Running the example
+===================
 
-As application runs and prints "Hello world!" to the console.
+From an XTC command prompt, the following command should be run from the ``examples/app_template``
+directory::
+
+    xrun ./bin/app_template.xe
+
+Alternatively, the application can be programmed into flash memory for standalone execution::
+
+    xflash ./bin/app_template.xe
 
 *************
 API Reference
