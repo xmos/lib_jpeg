@@ -36,7 +36,7 @@ Known issues
 Development repo
 ****************
 
-* `lib_template <https://www.github.com/xmos/lib_template>`_
+* `lib_template <https://www.github.com/xmos/lib_template>`_ (https://www.github.com/xmos/lib_template)
 
 **************
 Required tools
@@ -48,8 +48,8 @@ Required tools
 Required libraries (dependencies)
 *********************************
 
-* lib_logging (www.xmos.com/libraries/lib_logging)
-* lib_xassert (www.xmos.com/libraries/lib_xassert)
+* `lib_logging <https://www.xmos.com/libraries/lib_logging>`_ (https://www.xmos.com/libraries/lib_logging)
+* `lib_xassert <https://www.xmos.com/libraries/lib_xassert>`_ (https://www.xmos.com/libraries/lib_xassert)
 
 *************************
 Related application notes
@@ -62,4 +62,4 @@ Support
 *******
 
 This package is supported by XMOS Ltd. Issues can be raised against the software at
-`www.xmos.com/support <https://www.xmos.com/support>`_
+`www.xmos.com/support <https://www.xmos.com/support>`_ or using GitHub `issues <https://github.com/xmos/lib_template/issues>`_.
