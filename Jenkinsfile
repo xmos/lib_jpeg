@@ -91,7 +91,7 @@ pipeline {
                                 withVenv {
                                     xcoreBuild(archiveBins: false)
                                     // Use the TEST_LEVEL parameter to control the test coverage
-                                    sh "pytest -s -n auto --level=${params.TEST_LEVEL} --junitxml=pytest_result.xml"
+                                    runPytest("--level=${params.TEST_LEVEL}")
                                 }
                             }
                         }
