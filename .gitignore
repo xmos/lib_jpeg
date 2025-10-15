@@ -16,10 +16,11 @@
 *.pyc
 **/*.egg-info/
 **/.venv*/
+*.python-version
 
 # XMOS temp files
 **/*build*/*
-*/bin/*
+**/bin/*
 **/flash_bin_node*
 **/fw-*
 **/s2l-*
@@ -40,3 +41,6 @@
 # Built documentation
 doc/_build/pdf/*.pdf
 **/doc/pdf/*.pdf
+
+# Editor
+*.vscode

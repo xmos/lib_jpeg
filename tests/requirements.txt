@@ -1,7 +1,7 @@
 # python_version 3.12.1
 # pip_version 24.*
 #
-# The parse_version_from_requirements() function in the installPipfile.groovy
+# The parse_versions_from_versions_file() function in the createVenv.groovy
 # file of the Jenkins Shared Library uses the python_version comment to set
 # the version of python used.
 
@@ -15,14 +15,14 @@
 #
 # Another repository might depend on python code defined in this one.  The
 # procedure to set up a suitable python environment for that repository may
-# pip-install this one as editable using this repository's setup.py file.  The
-# same modules should appear in the setup.py list as given below.
+# pip-install this one as editable using this repository's pyproject.toml file.
+# The same modules should appear in the pyproject.toml list as given below.
 pytest==8.3.3
 pytest-xdist==3.6.1
 
 # Development dependencies
 #
-# Each link listed below specifies the path to a setup.py file which are
+# Each link listed below specifies the path to a pyproject.toml file which are
 # installed in editable mode with '-e $PATH' (without the quotes).
 #
 # If python code in this repository depends on python code under development
@@ -30,6 +30,6 @@ pytest-xdist==3.6.1
 # appear in this list instead of the released dependencies list.
 #
 # If this repository uses the setup functionality (e.g., script entry points)
-# of its own setup.py file, then this list must include an entry for that
-# setup.py file, e.g., '-e .' or '-e ./python' (without the quotes).
+# of its own pyproject.toml file, then this list must include an entry for that
+# pyproject.toml file, e.g., '-e .' or '-e ./python' (without the quotes).
 -e git+ssh://git@github.com/xmos/test_support.git@961532d89a98b9df9ccbce5abd0d07d176ceda40#egg=test_support
