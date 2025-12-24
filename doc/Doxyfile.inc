@@ -1,8 +1,8 @@
 # This file provides overrides to the Doxyfile configuration
 
-PROJECT_NAME           = lib_template
-PROJECT_BRIEF          = "Template library"
+PROJECT_NAME           = lib_jpeg
+PROJECT_BRIEF          = "XMOS JPEG Encoder Library"
 
-INPUT                  = ../lib_template/api
+INPUT                  = ../lib_jpeg/api
 
-PREDEFINED             = C_API= EXTERN_C= slave= __DOXYGEN__=1
+PREDEFINED             = C_API= EXTERN_C= DWORD_ALIGNED= __DOXYGEN__=1

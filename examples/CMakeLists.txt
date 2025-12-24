@@ -1,5 +1,4 @@
 cmake_minimum_required(VERSION 3.21)
 include($ENV{XMOS_CMAKE_PATH}/xcommon.cmake)
-project(lib_template_examples)
-add_subdirectory(app_template)
-
+project(lib_jpeg_examples)
+add_subdirectory(app_ddr)

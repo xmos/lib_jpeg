@@ -4,3 +4,4 @@ project(tests)
 
 add_subdirectory(test_template_pass)
 add_subdirectory(test_template_fail)
+add_subdirectory(test_dct_ref)
