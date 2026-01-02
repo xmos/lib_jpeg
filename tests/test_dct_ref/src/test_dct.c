@@ -24,6 +24,7 @@ extern int dct8x8_stageA(
 extern int dct8x8_stageB_16bit(
     int16_t* y, const int16_t* x, const int16_t matrix[8][16]
 );
+extern void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x);
 
 // Simple test: all zeros -> all zeros
 static const int8_t test_zeros[64] = {0};
@@ -300,4 +301,122 @@ TEST(dct, full_dct_impulse)
     TEST_ASSERT_TRUE(nonzero > 0);  // Should have some non-zero coefficients
     
     printf("full_dct_impulse: PASS (nonzero=%d/64)\n", nonzero);
+}
+
+/* ============================================================================
+ * TEST_GROUP: dct_compare
+ * Compares xs3a assembly DCT vs reference C implementation
+ * ============================================================================ */
+
+TEST_GROUP(dct_compare);
+TEST_SETUP(dct_compare) { fflush(stdout); printf("\n--- dct_compare ---\n"); }
+TEST_TEAR_DOWN(dct_compare) {}
+
+TEST_GROUP_RUNNER(dct_compare) {
+    RUN_TEST_CASE(dct_compare, zeros);
+    RUN_TEST_CASE(dct_compare, dc_only);
+    RUN_TEST_CASE(dct_compare, gradient);
+    RUN_TEST_CASE(dct_compare, impulse);
+}
+
+TEST(dct_compare, zeros)
+{
+    int8_t input[64];
+    int16_t asm_result[64];
+    int16_t ref_result[64];
+    memcpy(input, test_zeros, 64);
+    
+    dct8x8_forward_16bit(asm_result, input);
+    dct8x8_forward_16bit_ref(ref_result, input);
+    
+    for (int i = 0; i < 64; i++) {
+        TEST_ASSERT_INT16_WITHIN(1, asm_result[i], ref_result[i]);
+    }
+    printf("compare_zeros: PASS (asm vs ref match)\n");
+}
+
+TEST(dct_compare, dc_only)
+{
+    int8_t input[64];
+    int16_t asm_result[64];
+    int16_t ref_result[64];
+    memcpy(input, test_dc_only, 64);
+    
+    dct8x8_forward_16bit(asm_result, input);
+    dct8x8_forward_16bit_ref(ref_result, input);
+    
+    printf("ASM DC[0]: %d, REF DC[0]: %d\n", asm_result[0], ref_result[0]);
+    
+    for (int i = 0; i < 64; i++) {
+        TEST_ASSERT_INT16_WITHIN(1, asm_result[i], ref_result[i]);
+    }
+    printf("compare_dc_only: PASS (asm vs ref match)\n");
+}
+
+TEST(dct_compare, gradient)
+{
+    int8_t input[64];
+    int16_t asm_result[64];
+    int16_t ref_result[64];
+    memcpy(input, test_gradient, 64);
+    
+    dct8x8_forward_16bit(asm_result, input);
+    dct8x8_forward_16bit_ref(ref_result, input);
+    
+    printf("ASM result (8x8):\n");
+    for (int row = 0; row < 8; row++) {
+        printf("  ");
+        for (int col = 0; col < 8; col++) {
+            printf("%6d ", asm_result[row * 8 + col]);
+        }
+        printf("\n");
+    }
+    
+    printf("REF result (8x8):\n");
+    for (int row = 0; row < 8; row++) {
+        printf("  ");
+        for (int col = 0; col < 8; col++) {
+            printf("%6d ", ref_result[row * 8 + col]);
+        }
+        printf("\n");
+    }
+    
+    for (int i = 0; i < 64; i++) {
+        TEST_ASSERT_INT16_WITHIN(1, asm_result[i], ref_result[i]);
+    }
+    printf("compare_gradient: PASS (asm vs ref match)\n");
+}
+
+TEST(dct_compare, impulse)
+{
+    int8_t input[64];
+    int16_t asm_result[64];
+    int16_t ref_result[64];
+    memcpy(input, test_impulse, 64);
+    
+    dct8x8_forward_16bit(asm_result, input);
+    dct8x8_forward_16bit_ref(ref_result, input);
+    
+    printf("ASM result (8x8):\n");
+    for (int row = 0; row < 8; row++) {
+        printf("  ");
+        for (int col = 0; col < 8; col++) {
+            printf("%6d ", asm_result[row * 8 + col]);
+        }
+        printf("\n");
+    }
+    
+    printf("REF result (8x8):\n");
+    for (int row = 0; row < 8; row++) {
+        printf("  ");
+        for (int col = 0; col < 8; col++) {
+            printf("%6d ", ref_result[row * 8 + col]);
+        }
+        printf("\n");
+    }
+    
+    for (int i = 0; i < 64; i++) {
+        TEST_ASSERT_INT16_WITHIN(1, asm_result[i], ref_result[i]);
+    }
+    printf("compare_impulse: PASS (asm vs ref match)\n");
 }

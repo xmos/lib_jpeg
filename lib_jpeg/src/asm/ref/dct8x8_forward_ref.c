@@ -1,7 +1,26 @@
-#if !defined(__XS3A__)
-
 #include <stdint.h>
 #include "jpeg.h"
+
+
+
+void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x)
+{
+    const int32_t* coeff = &dct8_matrix_precomputed[0][0];
+    int64_t acc = 0;
+    int in = 0;
+    int out = 0;
+    for (int i = 0; i < 4096; i++) {
+        acc += (int64_t)coeff[i] * x[in];
+        if (in++ == 63) {
+            y[out++] = (int16_t)((acc + (1 << 29)) >> 30);
+            acc = 0;
+            in = 0;
+        }
+    }
+}
+
+
+#if !defined(__XS3A__)
 
 /**
  * Stage A: 8x8 DCT on int8 input, produces transposed int16 output.
@@ -71,9 +90,7 @@ int dct8x8_stageB_16bit(int16_t* y, const int16_t* x, const int16_t matrix[8][16
 
 void dct8x8_forward_16bit(int16_t* y, int8_t* x)
 {
-    int16_t buff[8][8];
-    dct8x8_stageA((int16_t*)buff, (const int8_t*)x, dct8_matrix_16bit);
-    dct8x8_stageB_16bit((int16_t*)y, (const int16_t*)buff, dct8_matrix_16bit);
+    dct8x8_forward_16bit_ref(y, x);
 }
 
 #endif // !defined(__XS3A__)

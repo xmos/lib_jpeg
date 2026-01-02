@@ -27,6 +27,7 @@ int8_t dst[DST_SIZE];
 
 int main()
 {
+    printf("JPEG Encoder Example (SRAM Image Data)\n");
     int8_t* src = (int8_t*)image_data;
     
     jpeg_encoder_t enc DWORD_ALIGNED;

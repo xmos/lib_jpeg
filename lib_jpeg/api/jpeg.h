@@ -91,6 +91,7 @@ typedef struct {
 /* Tables */
 extern uint8_t  zigzag_table[64];
 extern int16_t  dct8_matrix_16bit[8][16];
+extern int32_t  dct8_matrix_precomputed[64][64];  // C[u][i] * C[v][j] for 2D DCT
 extern uint8_t  QL50[8][8];
 extern int32_t  QL50_mul[8][8];
 extern int      QL50_rshift;

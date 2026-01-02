@@ -11,6 +11,7 @@ int main(int argc, const char* argv[])
 
     printf("lib_jpeg Unit Tests\n");
     RUN_TEST_GROUP(dct);
+    RUN_TEST_GROUP(dct_compare);
     RUN_TEST_GROUP(rgb2ycbcr);
 
     return UNITY_END();

@@ -14,6 +14,7 @@ add_executable(app_x86
     src/main.c
     ${LIB_JPEG_DIR}/src/jpeg.c
     ${LIB_JPEG_DIR}/src/jpeg_stream.c
+    ${LIB_JPEG_DIR}/src/dct8_matrix_precomputed.c
 )
 
 # Glob reference implementation sources
