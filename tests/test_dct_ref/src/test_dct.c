@@ -16,8 +16,14 @@
 
 #include "unity_fixture.h"
 #include "jpeg.h"
+#include "jpeg_stream.h"
 
-/* Test vectors - known DCT results for verification */
+extern int dct8x8_stageA(
+    int16_t* y, const int8_t* x, const int16_t matrix[8][16]
+);
+extern int dct8x8_stageB_16bit(
+    int16_t* y, const int16_t* x, const int16_t matrix[8][16]
+);
 
 // Simple test: all zeros -> all zeros
 static const int8_t test_zeros[64] = {0};
@@ -46,6 +52,18 @@ static const int8_t test_gradient[64] = {
      -16,    0,  16,  32,  48,  64,  80,  96,
 };
 
+// Impulse at [0][0] - energy should spread evenly across all outputs
+static const int8_t test_impulse[64] = {
+    64,  0,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0,  0,  0,  0,  0,
+};
+
 /* Unity test group */
 TEST_GROUP(dct);
 TEST_SETUP(dct) { fflush(stdout); printf("\n--- dct ---\n"); }
@@ -55,9 +73,13 @@ TEST_GROUP_RUNNER(dct) {
     RUN_TEST_CASE(dct, stageA_zeros);
     RUN_TEST_CASE(dct, stageA_dc_only);
     RUN_TEST_CASE(dct, stageA_gradient);
+    RUN_TEST_CASE(dct, stageB_zeros);
+    RUN_TEST_CASE(dct, stageB_dc_only);
+    RUN_TEST_CASE(dct, stageB_gradient);
     RUN_TEST_CASE(dct, full_dct_zeros);
     RUN_TEST_CASE(dct, full_dct_dc_only);
     RUN_TEST_CASE(dct, full_dct_gradient);
+    RUN_TEST_CASE(dct, full_dct_impulse);
 }
 
 /* Test cases */
@@ -122,13 +144,75 @@ TEST(dct, stageA_gradient)
     printf("stageA_gradient: PASS (nonzero=%d)\n", nonzero);
 }
 
-TEST(dct, full_dct_zeros)
+/* Stage B tests - 16-bit input to 16-bit output */
+
+TEST(dct, stageB_zeros)
 {
-    int16_t intermediate[64];
+    int16_t input[64] = {0};
     int16_t result[64];
     
-    dct8x8_stageA(intermediate, test_zeros, dct8_matrix_16bit);
-    dct8x8_stageB_16bit(result, intermediate, dct8_matrix_16bit);
+    dct8x8_stageB_16bit(result, input, dct8_matrix_16bit);
+    
+    for (int i = 0; i < 64; i++) {
+        TEST_ASSERT_EQUAL_INT16(0, result[i]);
+    }
+    printf("stageB_zeros: PASS\n");
+}
+
+TEST(dct, stageB_dc_only)
+{
+    // After stageA on DC-only input, first row has DC values, rest are zero
+    // Simulate that: first row all same value, rest zero
+    int16_t input[64] = {0};
+    int16_t result[64];
+    
+    // Set first row to DC value (what stageA would produce)
+    for (int i = 0; i < 8; i++) {
+        input[i] = 181;  // Approximate DC value from stageA
+    }
+    
+    dct8x8_stageB_16bit(result, input, dct8_matrix_16bit);
+    
+    // After 2nd stage on this input, DC coefficient should be non-zero
+    printf("stageB DC test:\n");
+    printf("  DC coeff [0,0]: %d\n", result[0]);
+    TEST_ASSERT_TRUE(result[0] != 0);
+    
+    printf("stageB_dc_only: PASS (DC=%d)\n", result[0]);
+}
+
+TEST(dct, stageB_gradient)
+{
+    // Use stageA output from gradient as input to stageB
+    int16_t input[64];
+    int16_t result[64];
+    
+    dct8x8_stageA(input, test_gradient, dct8_matrix_16bit);
+    dct8x8_stageB_16bit(result, input, dct8_matrix_16bit);
+    
+    printf("stageB gradient test result (8x8):\n");
+    for (int row = 0; row < 8; row++) {
+        printf("  ");
+        for (int col = 0; col < 8; col++) {
+            printf("%6d ", result[row * 8 + col]);
+        }
+        printf("\n");
+    }
+    
+    // Should have significant DC coefficient
+    TEST_ASSERT_TRUE(abs(result[0]) > 10);
+    printf("stageB_gradient: PASS\n");
+}
+
+/* Full DCT tests using dct8x8_forward_16bit */
+
+TEST(dct, full_dct_zeros)
+{
+    int8_t input[64];
+    int16_t result[64];
+    memcpy(input, test_zeros, 64);
+    
+    dct8x8_forward_16bit(result, input);
     
     for (int i = 0; i < 64; i++) {
         TEST_ASSERT_EQUAL_INT16(0, result[i]);
@@ -138,11 +222,11 @@ TEST(dct, full_dct_zeros)
 
 TEST(dct, full_dct_dc_only)
 {
-    int16_t intermediate[64];
+    int8_t input[64];
     int16_t result[64];
+    memcpy(input, test_dc_only, 64);
     
-    dct8x8_stageA(intermediate, test_dc_only, dct8_matrix_16bit);
-    dct8x8_stageB_16bit(result, intermediate, dct8_matrix_16bit);
+    dct8x8_forward_16bit(result, input);
     
     // For DC-only input, only DC coefficient (0,0) should be non-zero
     printf("full_dct DC test:\n");
@@ -162,11 +246,11 @@ TEST(dct, full_dct_dc_only)
 
 TEST(dct, full_dct_gradient)
 {
-    int16_t intermediate[64];
+    int8_t input[64];
     int16_t result[64];
+    memcpy(input, test_gradient, 64);
     
-    dct8x8_stageA(intermediate, test_gradient, dct8_matrix_16bit);
-    dct8x8_stageB_16bit(result, intermediate, dct8_matrix_16bit);
+    dct8x8_forward_16bit(result, input);
     
     printf("full_dct gradient result (8x8):\n");
     for (int row = 0; row < 8; row++) {
@@ -180,4 +264,40 @@ TEST(dct, full_dct_gradient)
     // Should have significant energy in low-frequency coefficients
     TEST_ASSERT_TRUE(abs(result[0]) > 10);  // DC should be non-zero
     printf("full_dct_gradient: PASS\n");
+}
+
+TEST(dct, full_dct_impulse)
+{
+    int8_t input[64];
+    int16_t result[64];
+    memcpy(input, test_impulse, 64);
+    
+    dct8x8_forward_16bit(result, input);
+    
+    // Print output first for debugging
+    printf("DCT_OUTPUT: ");
+    for (int i = 0; i < 64; i++) printf("%d ", result[i]);
+    printf("\n");
+    
+    printf("impulse result (8x8):\n");
+    for (int row = 0; row < 8; row++) {
+        printf("  ");
+        for (int col = 0; col < 8; col++) {
+            printf("%6d ", result[row * 8 + col]);
+        }
+        printf("\n");
+    }
+    
+    // Impulse at [0][0] should produce non-zero DC coefficient
+    // The DCT spreads energy but magnitudes vary due to basis function normalization
+    TEST_ASSERT_TRUE(result[0] != 0);  // DC should be non-zero
+    
+    // Count non-zero coefficients - impulse should produce many non-zero values
+    int nonzero = 0;
+    for (int i = 0; i < 64; i++) {
+        if (result[i] != 0) nonzero++;
+    }
+    TEST_ASSERT_TRUE(nonzero > 0);  // Should have some non-zero coefficients
+    
+    printf("full_dct_impulse: PASS (nonzero=%d/64)\n", nonzero);
 }

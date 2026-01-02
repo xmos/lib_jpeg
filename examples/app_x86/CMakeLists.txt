@@ -14,15 +14,17 @@ add_executable(app_x86
     src/main.c
     ${LIB_JPEG_DIR}/src/jpeg.c
     ${LIB_JPEG_DIR}/src/jpeg_stream.c
-    ${LIB_JPEG_DIR}/src/asm/ref/dct8x8_ref.c
-    ${LIB_JPEG_DIR}/src/asm/ref/vect_s16_dot_ref.c
-    ${LIB_JPEG_DIR}/src/asm/ref/streaming_rgb2ycbcr_ref.c
 )
+
+# Glob reference implementation sources
+file(GLOB REF_SOURCES ${LIB_JPEG_DIR}/src/asm/ref/*.c)
+target_sources(app_x86 PRIVATE ${REF_SOURCES})
 
 target_include_directories(app_x86 PRIVATE
     src
     ${LIB_JPEG_DIR}/api
     ${LIB_JPEG_DIR}/src
+    ${LIB_JPEG_DIR}/src/asm/ref
 )
 
 # Compiler flags

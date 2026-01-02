@@ -1,7 +1,9 @@
 #pragma once
 
 #include <stdint.h>
+
 #include "jpeg.h"
+#include "asm/dct8x8.h"
 
 /* ============================================================================
  * Color Space Conversion
@@ -16,9 +18,6 @@ void streaming_gray2ycbcr(int8_t* out, const int8_t* in, int cols, int chans, en
 /* ============================================================================
  * DCT and Quantization
  * ============================================================================ */
-
-/** Forward 8x8 DCT: int8 input -> int16 output */
-void dct8x8_forward_16bit(int16_t* y, int8_t* x);
 
 /** Quantize 8x8 block using multiplication and right-shift */
 void block_quant_int16_mul(int16_t out[8][8], const int16_t in[8][8], const int32_t Q_mul[8][8], int rshift);

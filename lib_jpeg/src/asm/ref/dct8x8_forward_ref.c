@@ -1,13 +1,7 @@
-/**
- * @file dct8x8_ref.c
- * @brief Reference C implementation of 8x8 DCT (for non-XCORE platforms)
- * 
- * These functions match the output of the VPU-optimized assembly versions.
- * The DCT is computed in two stages with a transpose between them.
- */
 #if !defined(__XS3A__)
 
 #include <stdint.h>
+#include "jpeg.h"
 
 /**
  * Stage A: 8x8 DCT on int8 input, produces transposed int16 output.
@@ -73,6 +67,13 @@ int dct8x8_stageB_16bit(int16_t* y, const int16_t* x, const int16_t matrix[8][16
     }
     
     return 0;
+}
+
+void dct8x8_forward_16bit(int16_t* y, int8_t* x)
+{
+    int16_t buff[8][8];
+    dct8x8_stageA((int16_t*)buff, (const int8_t*)x, dct8_matrix_16bit);
+    dct8x8_stageB_16bit((int16_t*)y, (const int16_t*)buff, dct8_matrix_16bit);
 }
 
 #endif // !defined(__XS3A__)

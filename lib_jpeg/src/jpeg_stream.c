@@ -27,7 +27,6 @@
 static void Y_crop(int8_t data_unit[8][8], const int8_t* inBuf, int row_idx, int col_idx)
 {
     for (int row = 0; row < 8; row++) {
-        #pragma unroll (8)
         for (int col = 0; col < 8; col++) {
             data_unit[row][col] = inBuf[(row + row_idx) * IN_COLS * IN_CHANS + (col + col_idx) * IN_CHANS];
         }
@@ -37,26 +36,21 @@ static void Y_crop(int8_t data_unit[8][8], const int8_t* inBuf, int row_idx, int
 static void chroma_downsample_420(int8_t Cr[8][8], int8_t Cb[8][8], const int8_t* inBuf, int col_idx)
 {
     for (int row = 0; row < 8; row++) {
-        #pragma unroll (8)
         for (int col = 0; col < 8; col++) {
-            int offset = 2 * row * IN_COLS * IN_CHANS + col_idx * IN_CHANS + 2 * col * IN_CHANS;
+            int offset = (
+                2 * row * IN_COLS * IN_CHANS + col_idx * IN_CHANS + 2 * col * IN_CHANS
+            );
             Cr[row][col] = inBuf[offset + 2];
             Cb[row][col] = inBuf[offset + 1];
         }
     }
 }
 
-void dct8x8_forward_16bit(int16_t* y, int8_t* x)
-{
-    int16_t buff[8][8];
-    dct8x8_stageA((int16_t*)buff, (const int8_t*)x, dct8_matrix_16bit);
-    dct8x8_stageB_16bit((int16_t*)y, (const int16_t*)buff, dct8_matrix_16bit);
-}
+
 
 void block_quant_int16_mul(int16_t out[8][8], const int16_t in[8][8], const int32_t Q[8][8], int rshift)
 {
     for (int row = 0; row < 8; row++) {
-        #pragma unroll (8)
         for (int col = 0; col < 8; col++) {
             out[row][col] = ((in[row][col] * Q[row][col]) + (1 << (rshift - 1))) >> rshift;
         }
@@ -65,7 +59,10 @@ void block_quant_int16_mul(int16_t out[8][8], const int16_t in[8][8], const int3
 
 void block_zigzag(int16_t* out, const int16_t in[8][8], const uint8_t* Z)
 {
-    for (int i = 0; i < 64; i++) out[i] = in[Z[i] >> 3][Z[i] & 7];
+    for (int i = 0; i < 64; i++) 
+    {
+        out[i] = in[Z[i] >> 3][Z[i] & 7];
+    }
 }
 
 /** Flip rightmost n bits: flip_bits(-4,3) = 0b...1100 -> 0b...1011 */
