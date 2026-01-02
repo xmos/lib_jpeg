@@ -1,8 +1,10 @@
-#include "jpeg.h"
-#include "jpeg_stream.h"
 #include <string.h>
 #include <assert.h>
 #include <stdlib.h>
+#include <stdint.h>
+
+#include "jpeg.h"
+#include "jpeg_stream.h"
 
 /**
  * @file jpeg_stream.c
