@@ -4,7 +4,8 @@ include($ENV{XMOS_CMAKE_PATH}/xcommon.cmake)
 project(test_dct_ref)
 
 set(XMOS_SANDBOX_DIR ${CMAKE_CURRENT_LIST_DIR}/../../..)
-set(APP_HW_TARGET XK-EVK-XU316)
+# set(APP_HW_TARGET XK-EVK-XU316)
+set(APP_HW_TARGET XU416-3072-FCB256-C24)
 
 set(APP_INCLUDES src)
 
@@ -14,7 +15,7 @@ set(APP_DEPENDENT_MODULES
 )
 
 set(APP_COMPILER_FLAGS
-    -O3
+    -Os
     -g
     -report
     -Wall

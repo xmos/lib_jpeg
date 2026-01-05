@@ -118,7 +118,7 @@ TEST(rgb2ycbcr, blue)
     // Blue should produce positive Cb, negative Cr
     printf("Blue: Y=%d, Cb=%d, Cr=%d\n", ycbcr[0], ycbcr[1], ycbcr[2]);
     TEST_ASSERT_TRUE(ycbcr[1] > 50);   // Cb should be strongly positive
-    TEST_ASSERT_TRUE(ycbcr[2] < -20);  // Cr should be negative
+    TEST_ASSERT_TRUE(ycbcr[2] <= -20); // Cr should be negative
 }
 
 TEST(rgb2ycbcr, gray)

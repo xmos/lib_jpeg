@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+#define clamp_int8(x) ((x) > 127.0f ? 127.0f : ((x) < -128.0f ? -128.0f : (x)))
+
 void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols)
 {
     // ITU-R BT.601 coefficients
@@ -26,9 +28,9 @@ void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols)
         float cr = weights[2][0] * r + weights[2][1] * g + weights[2][2] * b;
         
         // Output as signed int8 (Y-128, Cb, Cr)
-        out[i * 3 + 0] = (int8_t)(y - 128.0f + 0.5f);
-        out[i * 3 + 1] = (int8_t)(cb + 0.5f);
-        out[i * 3 + 2] = (int8_t)(cr + 0.5f);
+        out[i * 3 + 0] = (int8_t)clamp_int8(y - 128.0f);
+        out[i * 3 + 1] = (int8_t)clamp_int8(cb);
+        out[i * 3 + 2] = (int8_t)clamp_int8(cr);
     }
 }
 

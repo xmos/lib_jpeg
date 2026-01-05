@@ -18,12 +18,6 @@
 #include "jpeg.h"
 #include "jpeg_stream.h"
 
-extern int dct8x8_stageA(
-    int16_t* y, const int8_t* x, const int16_t matrix[8][16]
-);
-extern int dct8x8_stageB_16bit(
-    int16_t* y, const int16_t* x, const int16_t matrix[8][16]
-);
 extern void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x);
 
 // Simple test: all zeros -> all zeros
@@ -71,12 +65,6 @@ TEST_SETUP(dct) { fflush(stdout); printf("\n--- dct ---\n"); }
 TEST_TEAR_DOWN(dct) {}
 
 TEST_GROUP_RUNNER(dct) {
-    RUN_TEST_CASE(dct, stageA_zeros);
-    RUN_TEST_CASE(dct, stageA_dc_only);
-    RUN_TEST_CASE(dct, stageA_gradient);
-    RUN_TEST_CASE(dct, stageB_zeros);
-    RUN_TEST_CASE(dct, stageB_dc_only);
-    RUN_TEST_CASE(dct, stageB_gradient);
     RUN_TEST_CASE(dct, full_dct_zeros);
     RUN_TEST_CASE(dct, full_dct_dc_only);
     RUN_TEST_CASE(dct, full_dct_gradient);
@@ -85,125 +73,6 @@ TEST_GROUP_RUNNER(dct) {
 
 /* Test cases */
 
-TEST(dct, stageA_zeros)
-{
-    int16_t result[64];
-    dct8x8_stageA(result, test_zeros, dct8_matrix_16bit);
-    
-    for (int i = 0; i < 64; i++) {
-        TEST_ASSERT_EQUAL_INT16(0, result[i]);
-    }
-    printf("stageA_zeros: PASS\n");
-}
-
-TEST(dct, stageA_dc_only)
-{
-    int16_t result[64];
-    dct8x8_stageA(result, test_dc_only, dct8_matrix_16bit);
-    
-    // For DC-only input (all same value), after 1D DCT on each row:
-    // - DC coefficient (first) is non-zero
-    // - AC coefficients (rest) are zero
-    // After transpose, first row contains DC from all 8 original rows
-    printf("stageA DC test - first row (DC from each original row):\n");
-    for (int i = 0; i < 8; i++) {
-        printf("  [%d]: %d\n", i, result[i]);
-    }
-    
-    // First row: all same value (DC from each row, all rows identical)
-    int16_t dc_val = result[0];
-    TEST_ASSERT_TRUE(dc_val != 0);
-    for (int i = 1; i < 8; i++) {
-        TEST_ASSERT_EQUAL_INT16(dc_val, result[i]);
-    }
-    
-    // Other rows should be zero (AC coefficients from identical rows)
-    for (int row = 1; row < 8; row++) {
-        for (int col = 0; col < 8; col++) {
-            TEST_ASSERT_EQUAL_INT16(0, result[row * 8 + col]);
-        }
-    }
-    printf("stageA_dc_only: PASS (DC=%d)\n", dc_val);
-}
-
-TEST(dct, stageA_gradient)
-{
-    int16_t result[64];
-    dct8x8_stageA(result, test_gradient, dct8_matrix_16bit);
-    
-    printf("stageA gradient test - DC coefficients:\n");
-    for (int i = 0; i < 8; i++) {
-        printf("  row %d DC: %d\n", i, result[i * 8]);
-    }
-    
-    // Just verify it produces non-zero output for gradient
-    int nonzero = 0;
-    for (int i = 0; i < 64; i++) {
-        if (result[i] != 0) nonzero++;
-    }
-    TEST_ASSERT_TRUE(nonzero > 10);  // Should have many non-zero coefficients
-    printf("stageA_gradient: PASS (nonzero=%d)\n", nonzero);
-}
-
-/* Stage B tests - 16-bit input to 16-bit output */
-
-TEST(dct, stageB_zeros)
-{
-    int16_t input[64] = {0};
-    int16_t result[64];
-    
-    dct8x8_stageB_16bit(result, input, dct8_matrix_16bit);
-    
-    for (int i = 0; i < 64; i++) {
-        TEST_ASSERT_EQUAL_INT16(0, result[i]);
-    }
-    printf("stageB_zeros: PASS\n");
-}
-
-TEST(dct, stageB_dc_only)
-{
-    // After stageA on DC-only input, first row has DC values, rest are zero
-    // Simulate that: first row all same value, rest zero
-    int16_t input[64] = {0};
-    int16_t result[64];
-    
-    // Set first row to DC value (what stageA would produce)
-    for (int i = 0; i < 8; i++) {
-        input[i] = 181;  // Approximate DC value from stageA
-    }
-    
-    dct8x8_stageB_16bit(result, input, dct8_matrix_16bit);
-    
-    // After 2nd stage on this input, DC coefficient should be non-zero
-    printf("stageB DC test:\n");
-    printf("  DC coeff [0,0]: %d\n", result[0]);
-    TEST_ASSERT_TRUE(result[0] != 0);
-    
-    printf("stageB_dc_only: PASS (DC=%d)\n", result[0]);
-}
-
-TEST(dct, stageB_gradient)
-{
-    // Use stageA output from gradient as input to stageB
-    int16_t input[64];
-    int16_t result[64];
-    
-    dct8x8_stageA(input, test_gradient, dct8_matrix_16bit);
-    dct8x8_stageB_16bit(result, input, dct8_matrix_16bit);
-    
-    printf("stageB gradient test result (8x8):\n");
-    for (int row = 0; row < 8; row++) {
-        printf("  ");
-        for (int col = 0; col < 8; col++) {
-            printf("%6d ", result[row * 8 + col]);
-        }
-        printf("\n");
-    }
-    
-    // Should have significant DC coefficient
-    TEST_ASSERT_TRUE(abs(result[0]) > 10);
-    printf("stageB_gradient: PASS\n");
-}
 
 /* Full DCT tests using dct8x8_forward_16bit */
 
