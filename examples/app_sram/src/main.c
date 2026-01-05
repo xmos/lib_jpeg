@@ -41,7 +41,7 @@ int main()
     
     t1 = get_reference_time();
     
-    // Write to file via xscope
+    // Write to file
     FILE* f = fopen("test.jpg", "wb");
     fwrite(dst, 1, size, f);
     fclose(f);

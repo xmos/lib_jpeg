@@ -29,37 +29,12 @@ static void convert_int8_to_int16(int16_t* dst, const int8_t* src)
     }
 }
 
-static void dct8x8_stage_ref_asm(
+// External assembly implementation
+extern void dct8x8_stage_ref_asm(
     int16_t* out, 
     const int16_t* in, 
     const int16_t matrix[8][16], 
-    const int16_t vshifts[16])
-{
-    vpu_prepare_16();
-    static int16_t tmp[16] = {0};  // temp buffer for vstr output
-    
-    for (int row = 0; row < 8; row++) {
-        int16_t *c = (int16_t*)&matrix[7][0];  // Start from last row
-        int16_t *x = (int16_t *)&in[row * 8];
-        vclrdr();
-        vldc(x);
-        vlmaccr01(c); c-=16;  // row 7
-        vlmaccr01(c); c-=16;  // row 6
-        vlmaccr01(c); c-=16;  // row 5
-        vlmaccr01(c); c-=16;  // row 4
-        vlmaccr01(c); c-=16;  // row 3
-        vlmaccr01(c); c-=16;  // row 2
-        vlmaccr01(c); c-=16;  // row 1
-        vlmaccr01(c);         // row 0
-        vlsat((void*)vshifts);
-        vstr(tmp);
-        
-        // Scatter to transposed positions (now in correct order)
-        for (int k = 0; k < 8; k++) {
-            out[row + k * 8] = tmp[k];
-        }
-    }
-}
+    const int16_t vshifts[16]);
 
 static void _dct8x8_forward_16bit(int16_t* y, int8_t* x)
 {
