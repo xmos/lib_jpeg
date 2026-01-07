@@ -10,7 +10,7 @@ set(APP_HW_TARGET XK-EVK-XU416)
 set(APP_INCLUDES src)
 
 set(APP_COMPILER_FLAGS
-  -O3
+  -Os
   -g
   -report
   -Wall

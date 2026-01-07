@@ -29,12 +29,66 @@ static void convert_int8_to_int16(int16_t* dst, const int8_t* src)
     }
 }
 
+// Masks for 16-bit elements (each element = 2 bytes)
+#define MASK_0 (3 << 0)   // bytes 0-1 = element 0
+#define MASK_1 (3 << 2)   // bytes 2-3 = element 1
+#define MASK_2 (3 << 4)   // bytes 4-5 = element 2
+#define MASK_3 (3 << 6)   // bytes 6-7 = element 3
+#define MASK_4 (3 << 8)   // bytes 8-9 = element 4
+#define MASK_5 (3 << 10)  // bytes 10-11 = element 5
+#define MASK_6 (3 << 12)  // bytes 12-13 = element 6
+#define MASK_7 (3 << 14)  // bytes 14-15 = element 7
+
+#if 0
+// Inline C implementation using vstrpv for scatter
+static void dct8x8_stage_ref_asm(
+    int16_t* out, 
+    const int16_t* in, 
+    const int16_t matrix[8][16], 
+    const int16_t vshifts[16])
+{
+    vpu_prepare_16();
+    int16_t *c = (int16_t*)&matrix[7][0];
+    int16_t *x = (int16_t *)in;
+    int16_t *p = out;
+
+    for (int row = 0; row < 8; row++) {
+        
+        // Clear and Load
+        vclrdr();
+        vldc(x); x += 8;
+
+        // Maccs
+        vlmaccr01(c); c-=16;
+        vlmaccr01(c); c-=16;
+        vlmaccr01(c); c-=16;
+        vlmaccr01(c); c-=16;
+        vlmaccr01(c); c-=16;
+        vlmaccr01(c); c-=16;
+        vlmaccr01(c); c-=16;
+        vlmaccr01(c); c+=112;
+        vlsat((void*)vshifts);
+
+        // Store
+        p = out + row;
+        vstrpv(p, MASK_0); p+=7;
+        vstrpv(p, MASK_1); p+=7;
+        vstrpv(p, MASK_2); p+=7;
+        vstrpv(p, MASK_3); p+=7;
+        vstrpv(p, MASK_4); p+=7;
+        vstrpv(p, MASK_5); p+=7;
+        vstrpv(p, MASK_6); p+=7;
+        vstrpv(p, MASK_7);
+    }
+}
+#else
 // External assembly implementation
 extern void dct8x8_stage_ref_asm(
     int16_t* out, 
     const int16_t* in, 
     const int16_t matrix[8][16], 
     const int16_t vshifts[16]);
+#endif
 
 static void _dct8x8_forward_16bit(int16_t* y, int8_t* x)
 {
