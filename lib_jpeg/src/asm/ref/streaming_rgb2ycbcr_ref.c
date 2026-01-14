@@ -38,9 +38,6 @@ void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols)
 void streaming_rgb2ycbcr_fixed_point(int8_t* out, const int8_t* in, int cols)
 {
     // ITU-R BT.601 coefficients
-    // Y  =  0.299*R + 0.587*G + 0.114*B + py
-    // Cb = -0.169*R - 0.331*G + 0.500*B + pu
-    // Cr =  0.500*R - 0.419*G - 0.081*B + pv
     const int8_t weights_q7[3][3] = {
         {  38,  75,  15 },   // Y  : 0.299, 0.587, 0.114 -> *128
         { -22, -42,  64 },   // Cb : -0.169, -0.331, 0.500

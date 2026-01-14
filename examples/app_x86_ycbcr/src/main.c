@@ -41,7 +41,7 @@ int arrays_equal(const int8_t *a, const int8_t *b, size_t n) {
 int main(void)
 {
     print_array(image_data, NCOLS);
-    streaming_rgb2ycbcr(image_data, image_data, NCOLS);
+    streaming_rgb2ycbcr_fixed_point(image_data, image_data, NCOLS);
     print_array(image_data, NCOLS);
     print_array(arr_expect, NCOLS);
 
