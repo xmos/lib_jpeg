@@ -29,6 +29,9 @@ static void convert_int8_to_int16(int16_t* dst, const int8_t* src)
     }
 }
 
+
+
+#if 0
 // Masks for 16-bit elements (each element = 2 bytes)
 #define MASK_0 (3 << 0)   // bytes 0-1 = element 0
 #define MASK_1 (3 << 2)   // bytes 2-3 = element 1
@@ -39,7 +42,6 @@ static void convert_int8_to_int16(int16_t* dst, const int8_t* src)
 #define MASK_6 (3 << 12)  // bytes 12-13 = element 6
 #define MASK_7 (3 << 14)  // bytes 14-15 = element 7
 
-#if 0
 // Inline C implementation using vstrpv for scatter
 static void dct8x8_stage_ref_asm(
     int16_t* out, 
