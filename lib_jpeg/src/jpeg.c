@@ -299,7 +299,11 @@ const size_t jpeg_fixed_tables_size    = sizeof(jpeg_fixed_tables);
 // Utility Functions
 // ============================================================================
 
-// mem_write is now inline in jpeg.h
+/* Helpers */
+static inline void mem_write(const void* data, size_t bytes, void** dst) {
+    memcpy(*dst, data, bytes);
+    *dst = (uint8_t*)*dst + bytes;
+}
 
 void changeEndianness16(uint16_t* val)
 {
@@ -369,7 +373,7 @@ void jpeg_start(
     uint16_t rows, 
     uint16_t cols, 
     uint16_t channels,
-    enum Colorspace colorspace)
+    Colorspace colorspace)
 {
     // Validate parameters
     assert(enc != NULL && "Encoder pointer is NULL");
@@ -406,7 +410,7 @@ void jpeg_start(
 void jpeg_encode(jpeg_encoder_t* enc, const void* src)
 {
     const int8_t* img = (const int8_t*)src;
-    enum Colorspace cspace = enc->colorspace;
+    Colorspace cspace = enc->colorspace;
     uint8_t restart_idx = 0;
     
     // Process image in 16-row chunks

@@ -5,6 +5,7 @@
 
 #include "jpeg.h"
 #include "jpeg_stream.h"
+#include "dct8x8.h"
 
 /**
  * @file jpeg_stream.c
@@ -76,6 +77,26 @@ int flip_bits(int16_t x, int n)
 }
 
 /** Number of bits needed to represent |x| */
+/* Platform-specific: clz (count leading zeros) */
+#if defined(__XS3A__)
+#include <xclib.h>  /* XCORE provides clz() */
+#elif defined(__GNUC__) || defined(__clang__)
+static inline int clz(unsigned int x) {
+    return x ? __builtin_clz(x) : 32;
+}
+#else
+static inline int clz(unsigned int x) {
+    if (x == 0) return 32;
+    int n = 0;
+    if (x <= 0x0000FFFF) { n += 16; x <<= 16; }
+    if (x <= 0x00FFFFFF) { n +=  8; x <<=  8; }
+    if (x <= 0x0FFFFFFF) { n +=  4; x <<=  4; }
+    if (x <= 0x3FFFFFFF) { n +=  2; x <<=  2; }
+    if (x <= 0x7FFFFFFF) { n +=  1; }
+    return n;
+}
+#endif
+
 int bitsize(int16_t x)
 {
     return 32 - clz(abs(x));
@@ -212,7 +233,7 @@ static void process_block(
 void streaming_jpeg_enc_subimage(struct JPEG_enc_stream* s,
     uint32_t* word, int* word_bits,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
-    const int8_t* inBuf, uint16_t row_stride, const enum Colorspace in_cspace)
+    const int8_t* inBuf, uint16_t row_stride, const Colorspace in_cspace)
 {
     WORD_ALIGNED int8_t img_YCbCr[IN_ROWS * IN_COLS * IN_CHANS];
     WORD_ALIGNED int8_t Y1[8][8], Y2[8][8], Y3[8][8], Y4[8][8], Cb[8][8], Cr[8][8];

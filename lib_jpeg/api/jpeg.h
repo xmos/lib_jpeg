@@ -7,26 +7,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-/* Platform-specific: clz (count leading zeros) */
-#if defined(__XS3A__)
-#include <xclib.h>  /* XCORE provides clz() */
-#elif defined(__GNUC__) || defined(__clang__)
-static inline int clz(unsigned int x) {
-    return x ? __builtin_clz(x) : 32;
-}
-#else
-static inline int clz(unsigned int x) {
-    if (x == 0) return 32;
-    int n = 0;
-    if (x <= 0x0000FFFF) { n += 16; x <<= 16; }
-    if (x <= 0x00FFFFFF) { n +=  8; x <<=  8; }
-    if (x <= 0x0FFFFFFF) { n +=  4; x <<=  4; }
-    if (x <= 0x3FFFFFFF) { n +=  2; x <<=  2; }
-    if (x <= 0x7FFFFFFF) { n +=  1; }
-    return n;
-}
-#endif
-
 /* Processing Configuration */
 #define IN_ROWS  16     // Chunk height (fixed for 4:2:0)
 #define IN_COLS  80     // Chunk width (multiple of 16)
@@ -36,9 +16,6 @@ static inline int clz(unsigned int x) {
 #define JPEG_HEADER_SIZE             620
 #define JPEG_OUTPUT_SIZE_SAFE(w,h,c) ((((w)*(h)*(c))/4) + JPEG_HEADER_SIZE)  // ~4:1 compression
 #define JPEG_OUTPUT_SIZE_MAX(w,h,c)  (((w)*(h)*(c)) + JPEG_HEADER_SIZE)      // Worst-case
-
-/* Colorspace */
-enum Colorspace { GRAY, BGR, BGRA, RGB, RGBA, YUV, YCbCr, UNDEFINED };
 
 /* Utility */
 #define MAX(x, y) (((x) > (y)) ? (x) : (y))
@@ -54,12 +31,6 @@ enum Colorspace { GRAY, BGR, BGRA, RGB, RGBA, YUV, YCbCr, UNDEFINED };
 #define DWORD_ALIGNED ALIGNMENT(8)
 #endif
 
-#ifndef NDEBUG
-#define debug_printf printf
-#else
-static inline void debug_printf(const char* fmt, ...) { (void)fmt; }
-#endif
-
 /* Bitstream */
 #ifndef N
 #ifdef MAX_SIZE_JPEG_BITSTREAM
@@ -69,6 +40,10 @@ static inline void debug_printf(const char* fmt, ...) { (void)fmt; }
 #endif
 #endif
 
+/* Colorspace */
+typedef enum { GRAY, BGR, BGRA, RGB, RGBA, YUV, YCbCr, UNDEFINED } Colorspace;
+
+/* JPEG Encoder Stream Structure */
 struct JPEG_enc_stream {
     uint32_t bitstream[N];
     int numel;
@@ -76,7 +51,7 @@ struct JPEG_enc_stream {
     int n_chans;
 };
 
-/** Encoder state. Must be DWORD_ALIGNED. */
+/* Encoder state. Must be DWORD_ALIGNED. */
 typedef struct {
     void* dst;
     void* dst_start;
@@ -85,8 +60,20 @@ typedef struct {
     int word_bits;
     int16_t prevDC_Y, prevDC_Cb, prevDC_Cr;
     uint16_t rows, cols, row_stride;
-    enum Colorspace colorspace;
+    Colorspace colorspace;
 } jpeg_encoder_t;
+
+/* ---------- High-Level API -------------- */
+void jpeg_start(
+    jpeg_encoder_t* enc, 
+    void* dst, 
+    uint16_t rows, 
+    uint16_t cols, 
+    uint16_t channels,
+    Colorspace colorspace
+);
+void jpeg_encode(jpeg_encoder_t* enc, const void* src);
+size_t jpeg_finish(jpeg_encoder_t* enc);
 
 /* Tables */
 extern uint8_t  zigzag_table[64];
@@ -121,20 +108,3 @@ extern const size_t  jpeg_fixed_tables_size;
 extern int64_t vect_s16_dot(const int16_t b[], const int16_t c[], unsigned length);
 extern void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols);
 extern void streaming_rgb2ycbcr_fixed_point(int8_t* out, const int8_t* in, int cols);
-
-/* Helpers */
-static inline void mem_write(const void* data, size_t bytes, void** dst) {
-    memcpy(*dst, data, bytes);
-    *dst = (uint8_t*)*dst + bytes;
-}
-
-void changeEndianness16(uint16_t* val);
-void init_jpeg(void** imageFile, uint16_t rows, uint16_t cols, uint16_t chans);
-void finalize_jpeg(void** imageFile);
-
-/* High-Level API */
-void jpeg_start(jpeg_encoder_t* enc, void* dst, 
-                uint16_t rows, uint16_t cols, uint16_t channels,
-                enum Colorspace colorspace);
-void jpeg_encode(jpeg_encoder_t* enc, const void* src);
-size_t jpeg_finish(jpeg_encoder_t* enc);

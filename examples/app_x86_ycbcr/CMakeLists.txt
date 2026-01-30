@@ -18,7 +18,7 @@ add_executable(app_x86
 )
 
 # Glob reference implementation sources
-file(GLOB REF_SOURCES ${LIB_JPEG_DIR}/src/asm/ref/*.c)
+file(GLOB REF_SOURCES ${LIB_JPEG_DIR}/src/target/ref/*.c)
 target_sources(app_x86 PRIVATE ${REF_SOURCES})
 
 target_include_directories(app_x86 PRIVATE

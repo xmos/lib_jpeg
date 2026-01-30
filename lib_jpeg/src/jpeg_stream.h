@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 #include "jpeg.h"
-#include "asm/dct8x8.h"
+#include "dct8x8.h"
 
 /* ============================================================================
  * Color Space Conversion
@@ -13,7 +13,7 @@
 void streaming_swap_chans(int8_t* buf, int cols, int chans, int ch1, int ch2);
 
 /** Convert grayscale to YCbCr (Y channel only) */
-void streaming_gray2ycbcr(int8_t* out, const int8_t* in, int cols, int chans, enum Colorspace cspace);
+void streaming_gray2ycbcr(int8_t* out, const int8_t* in, int cols, int chans, Colorspace cspace);
 
 /* ============================================================================
  * DCT and Quantization
@@ -55,7 +55,7 @@ void block_enc(struct JPEG_enc_stream* s, uint32_t* word, int* word_bits,
 void streaming_jpeg_enc_subimage(struct JPEG_enc_stream* s,
     uint32_t* word, int* word_bits,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
-    const int8_t* in, uint16_t row_stride, enum Colorspace cspace);
+    const int8_t* in, uint16_t row_stride, Colorspace cspace);
 
 /** Flush remaining bits with 1-bit padding to byte boundary */
 void streaming_jpeg_empty_buffer_and_bit_padding(struct JPEG_enc_stream* s,
