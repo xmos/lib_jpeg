@@ -17,6 +17,7 @@
 **/*.egg-info/
 **/.venv*/
 *.python-version
+__pycache__
 
 # XMOS temp files
 **/*build*/*
