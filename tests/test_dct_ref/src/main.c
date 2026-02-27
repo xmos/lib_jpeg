@@ -24,6 +24,6 @@ int main(int argc, const char* argv[])
     RUN_TEST_GROUP(dct);
     RUN_TEST_GROUP(dct_compare);
     RUN_TEST_GROUP(rgb2ycbcr);
-
+    RUN_TEST_GROUP(ycbcr);
     return UNITY_END();
 }

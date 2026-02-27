@@ -1,9 +1,12 @@
-#if !defined(__XS3A__)
-
 #include <stdint.h>
 
-#define clamp_int8(x) ((x) > 127.0f ? 127.0f : ((x) < -128.0f ? -128.0f : (x)))
-#define round_shift(x, r, s) (((x) >= 0) ? (((x) + (r)) >> (s)) : (((x) - (r)) >> (s)))
+#if !defined(__XS3A__) && !defined(__VX4A__) && !defined(__VX4B__)
+
+#define clamp_int8(x) \
+((x) > 127.0f ? 127.0f : ((x) < -128.0f ? -128.0f : (x)))
+
+#define round_shift(x, r, s) \
+(((x) >= 0) ? (((x) + (r)) >> (s)) : (((x) - (r)) >> (s)))
 
 void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols)
 {
@@ -34,6 +37,7 @@ void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols)
         out[i * 3 + 2] = (int8_t)clamp_int8(cr);
     }
 }
+
 
 void streaming_rgb2ycbcr_fixed_point(int8_t* out, const int8_t* in, int cols)
 {

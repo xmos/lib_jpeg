@@ -106,5 +106,3 @@ extern const size_t  jpeg_fixed_tables_size;
 
 /* Low-level (ASM on XCORE, C reference otherwise) */
 extern int64_t vect_s16_dot(const int16_t b[], const int16_t c[], unsigned length);
-extern void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols);
-extern void streaming_rgb2ycbcr_fixed_point(int8_t* out, const int8_t* in, int cols);

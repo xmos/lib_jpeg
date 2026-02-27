@@ -19,7 +19,8 @@ set(APP_COMPILER_FLAGS
     -g
     -report
     -Wall
-    -Wno-xcore-fptrgroup
+    -Wfptrgroup
+    # -Wno-xcore-fptrgroup
 )
 
 XMOS_REGISTER_APP()

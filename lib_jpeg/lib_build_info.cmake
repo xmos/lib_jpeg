@@ -1,6 +1,6 @@
 set(LIB_NAME lib_jpeg)
 set(LIB_VERSION 1.0.0)
-set(LIB_INCLUDES api src src/asm/xs3a src/asm/ref)
+set(LIB_INCLUDES api src src/target src/target/ref)
 
 set(LIB_DEPENDENT_MODULES "")
 

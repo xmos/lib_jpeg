@@ -13,9 +13,6 @@ extern void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x);
 
 void dct8x8_forward_16bit(int16_t* y, int8_t* x)
 {
-    // Reference implementation for timing comparison
-    // dct8x8_forward_16bit_ref(y, x);
-    
     // Assembly implementation (comment out ref above to use)
     int16_t buff[8][8];
     dct8x8_stageA((int16_t*)buff, (const int8_t*)x, dct8_matrix_16bit);

@@ -5,7 +5,9 @@
 
 #include "jpeg.h"
 #include "jpeg_stream.h"
-#include "dct8x8.h"
+
+#include "target/dct8x8.h"
+#include "target/streaming_rgb2ycbcr.h"
 
 /**
  * @file jpeg_stream.c
