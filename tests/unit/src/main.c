@@ -4,7 +4,8 @@
 #include <stdio.h>
 #include "unity_fixture.h"
 
-#if defined(__VX4A__) || defined(__VX4B__)
+#if defined(__VX4B__)
+
 // Stack annotation for Unity function with function pointer calls
 #define STACKFUNCTION_STATIC(FN, BYTES) \
   asm(".resource_list_empty " #FN ", \"callees\""); \

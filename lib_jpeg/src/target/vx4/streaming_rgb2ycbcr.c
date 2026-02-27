@@ -1,9 +1,8 @@
 #include <stdint.h>
 
-#if defined(__VX4A__) || defined(__VX4B__)
+#if defined(__VX4B__)
 
-
-#include "vpu_utils.h"
+#include "_utils.h"
 
 #define FILT_SAT (7 - 8)
 #define FILT_SIZE (32+3+32) // enough space for two vpus plus filters (64)
@@ -89,4 +88,4 @@ void streaming_rgb2ycbcr(int8_t* out, const int8_t* in, int cols){
     streaming_rgb2ycbcr_vx4(out, in, cols);
 }
 
-#endif
+#endif // defined(__VX4B__)

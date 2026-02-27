@@ -20,7 +20,7 @@ TEST_TEAR_DOWN(ycbcr) {}
 
 TEST_GROUP_RUNNER(ycbcr)
 {
-    RUN_TEST_CASE(ycbcr, ref_vs_vx4a);
+    RUN_TEST_CASE(ycbcr, ref_vs_vx4);
 }
 
 #define NPX 64
@@ -64,16 +64,16 @@ float compute_mse(int8_t* arr1, int8_t* arr2, unsigned size)
 }
 
 
-TEST(ycbcr, ref_vs_vx4a)
+TEST(ycbcr, ref_vs_vx4)
 {
     static int8_t in_arr[SIZE] = { 0 };
     static int8_t out_ref[SIZE] = { 0 };
     static int8_t out_vx4[SIZE] = { 0 };
     rand_array(in_arr, SIZE);
     unsigned t0 = get_reference_time();
-    streaming_rgb2ycbcr(out_ref, in_arr, NPX);
+    streaming_rgb2ycbcr_ref(out_ref, in_arr, NPX);
     unsigned t1 = get_reference_time();
-    streaming_rgb2ycbcr_vx4(out_vx4, in_arr, NPX);
+    streaming_rgb2ycbcr(out_vx4, in_arr, NPX);
     unsigned t2 = get_reference_time();
     print_array(out_ref, SIZE);
     print_array(out_vx4, SIZE);

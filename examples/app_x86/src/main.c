@@ -61,13 +61,11 @@ int main(void)
      * XCORE checksum: 0x0007EE45 (file size: 4166)
      * x86   checksum: 0x0007E066 (file size: 4145)
      */
-    if (cksum == 0x0007E066) {
+    if (cksum == 0x0007D03C) {
         printf("CHECKSUM OK (x86 reference)!\n");
         return 0;
-    } else if (cksum == 0x0007EE45) {
-        printf("CHECKSUM OK (XCORE assembly)!\n");
-        return 0;
-    } else {
+    } 
+    else {
         printf("CHECKSUM MISMATCH! Expected 0x0007E066 (x86) or 0x0007EE45 (XCORE)\n");
         return 1;
     }

@@ -103,6 +103,3 @@ extern const uint8_t jpeg_fixed_tables[];
 extern const size_t  jpeg_dqt_luminance_size;
 extern const size_t  jpeg_dqt_chrominance_size;
 extern const size_t  jpeg_fixed_tables_size;
-
-/* Low-level (ASM on XCORE, C reference otherwise) */
-extern int64_t vect_s16_dot(const int16_t b[], const int16_t c[], unsigned length);

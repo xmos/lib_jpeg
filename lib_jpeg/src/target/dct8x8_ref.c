@@ -1,5 +1,7 @@
 #include <stdint.h>
+
 #include "jpeg.h"
+#include "dct8x8.h"
 
 /**
  * @file dct8x8_forward_ref.c
@@ -60,21 +62,6 @@ void convert_int8_to_int16(int16_t* dst, const int8_t* src)
     }
 }
 
-void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x)
-{
-    int16_t x16[64];
-    int16_t buff[64];
-
-    // Convert int8 input to int16
-    convert_int8_to_int16(x16, x);
-
-    // Stage A: DCT + transpose, shift 10
-    dct8x8_stage_ref(buff, x16, dct8_matrix_16bit, 10);
-
-    // Stage B: DCT + transpose, shift 20
-    dct8x8_stage_ref(y, buff, dct8_matrix_16bit, 20);
-}
-
 void dct8x8_forward_16bit_ref_single_loop(int16_t* y, int8_t* x)
 {
     const int32_t* coeff = &dct8_matrix_precomputed[0][0];
@@ -91,12 +78,17 @@ void dct8x8_forward_16bit_ref_single_loop(int16_t* y, int8_t* x)
     }
 }
 
-#if (!defined(__XS3A__) && !defined(__VX4A__))
-
-void dct8x8_forward_16bit(int16_t* y, int8_t* x)
+void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x)
 {
-    // Reference implementation
-    dct8x8_forward_16bit_ref(y, x);
-}
+    int16_t x16[64];
+    int16_t buff[64];
 
-#endif // !defined(__XS3A__)
+    // Convert int8 input to int16
+    convert_int8_to_int16(x16, x);
+
+    // Stage A: DCT + transpose, shift 10
+    dct8x8_stage_ref(buff, x16, dct8_matrix_16bit, 10);
+
+    // Stage B: DCT + transpose, shift 20
+    dct8x8_stage_ref(y, buff, dct8_matrix_16bit, 20);
+}

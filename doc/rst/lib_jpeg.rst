@@ -266,10 +266,10 @@ Running Tests on XCORE
 
 .. code-block:: bash
 
-    cd lib_jpeg/tests/test_dct_ref
+    cd lib_jpeg/tests/unit
     cmake -G Ninja -B build
     ninja -C build
-    xsim bin/test_dct_ref.xe
+    xsim bin/unit.xe
 
 Running Tests with pytest
 =========================
@@ -278,12 +278,12 @@ Running Tests with pytest
 
     cd lib_jpeg/tests
     pip install -r requirements.txt
-    python -m pytest test_dct_ref.py -v
+    python -m pytest unit.py -v
 
 Test Coverage
 =============
 
-The ``test_dct_ref`` test suite covers:
+The ``unit`` test suite covers:
 
 - DCT stage A (8x8 block transform, 10-bit shift)
 - DCT stage B 16-bit (matrix multiply with transpose, 20-bit shift)

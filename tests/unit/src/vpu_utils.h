@@ -1,6 +1,7 @@
 #include <stdint.h>
 
-#if (defined (__VX4A__) || defined (__VX4B__))
+#if defined (__VX4B__)
+
 static inline void vpu_prepare_8(void){
     asm volatile("li x28, 0x200" ::: "x28");   
     asm volatile("xm.vsetc x28" ::: "x28");

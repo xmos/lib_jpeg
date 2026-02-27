@@ -1,6 +1,6 @@
 #include <stdint.h>
 
-#if (defined (__VX4A__) || defined (__VX4B__))
+#if defined (__VX4B__)
 static inline void vpu_prepare_8(void){
     asm volatile("li x28, 0x200" ::: "x28");   
     asm volatile("xm.vsetc x28" ::: "x28");
@@ -50,8 +50,8 @@ static inline void vstr16(int16_t* ptr){
 static inline void vdepth8(void){
     asm volatile("xm.vdepth8");
 }
-#elif defined (__XS3A__)
 
+#elif defined (__XS3A__)
 static inline void vpu_prepare_8(void){
     asm volatile("vclrdr");
     asm volatile("ldc r11, 0x200\n vsetc r11");
@@ -104,6 +104,4 @@ static inline void vlsat(void* shift){
 static inline void vdepth8(void){
     asm volatile("vdepth8");
 }
-#else
-#error "Not supported"
 #endif

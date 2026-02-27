@@ -12,11 +12,10 @@ import subprocess
 import os
 from pathlib import Path
 
-
-def test_dct_ref(level, capfd):
+def test_unit(level, capfd):
     """Run lib_jpeg unit tests on xsim."""
 
-    binary = Path(__file__).parent / "test_dct_ref" / "bin" / "test_dct_ref.xe"
+    binary = Path(__file__).parent / "unit" / "bin" / "unit.xe"
     
     if not binary.exists():
         pytest.skip(f"Binary not found: {binary}")

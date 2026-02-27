@@ -9,10 +9,9 @@ void dct8x8_stage_ref_asm(
 
 */
 
+#if defined (__VX4B__)
+
 #define FUNCTION_NAME dct8x8_stage_ref_asm
-
-#if defined (__VX4A__) || defined (__VX4B__)
-
 #define NSTACKWORDS  4
 #define ROUND_UP(X, Y) (((X+Y-1)/Y)*Y)
 #define NSTACK_BYTES  ROUND_UP(NSTACKWORDS*4, 16)
