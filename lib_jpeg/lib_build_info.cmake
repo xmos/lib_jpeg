@@ -7,6 +7,7 @@ set(LIB_INCLUDES
         src/target/vx4
         src/target/xs3
         src/target/x86
+        src/target/ref
     )
 
 set(LIB_DEPENDENT_MODULES "")

@@ -13,6 +13,7 @@
 
 #include "unity_fixture.h"
 #include "jpeg.h"
+#include "streaming_rgb2ycbcr.h"
 
 #define TEST_COLS 16
 #define TOLERANCE 2  // Allow small rounding differences

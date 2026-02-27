@@ -10,6 +10,7 @@
 
 #include "jpeg.h"
 #include "jpeg_stream.h"
+#include "streaming_rgb2ycbcr.h"
 
 #include "unity_fixture.h"
 
@@ -20,7 +21,7 @@ TEST_TEAR_DOWN(ycbcr) {}
 
 TEST_GROUP_RUNNER(ycbcr)
 {
-    RUN_TEST_CASE(ycbcr, ref_vs_vx4);
+    RUN_TEST_CASE(ycbcr, ref_vs_fw);
 }
 
 #define NPX 64
@@ -64,21 +65,21 @@ float compute_mse(int8_t* arr1, int8_t* arr2, unsigned size)
 }
 
 
-TEST(ycbcr, ref_vs_vx4)
+TEST(ycbcr, ref_vs_fw)
 {
     static int8_t in_arr[SIZE] = { 0 };
     static int8_t out_ref[SIZE] = { 0 };
-    static int8_t out_vx4[SIZE] = { 0 };
+    static int8_t out_fw[SIZE] = { 0 };
     rand_array(in_arr, SIZE);
     unsigned t0 = get_reference_time();
     streaming_rgb2ycbcr_ref(out_ref, in_arr, NPX);
     unsigned t1 = get_reference_time();
-    streaming_rgb2ycbcr(out_vx4, in_arr, NPX);
+    streaming_rgb2ycbcr(out_fw, in_arr, NPX);
     unsigned t2 = get_reference_time();
     print_array(out_ref, SIZE);
-    print_array(out_vx4, SIZE);
-    float mse = compute_mse(out_ref, out_vx4, SIZE);
+    print_array(out_fw, SIZE);
+    float mse = compute_mse(out_ref, out_fw, SIZE);
     printf("mse : %f\n", mse);
     printf("ref time: %u\n", t1 - t0);
-    printf("vx4 time: %u\n", t2 - t1);
+    printf("fw time: %u\n", t2 - t1);
 }
