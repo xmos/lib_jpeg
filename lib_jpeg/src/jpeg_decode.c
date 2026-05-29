@@ -11,7 +11,7 @@ typedef struct {
     size_t output_stride;
 } jpeg_decode_session_t;
 
-static size_t jpeg_decode_input(JDEC* jd, uint8_t* buff, size_t nbyte)
+JD_FPTRGROUP("tjpgd_input") static size_t jpeg_decode_input(JDEC* jd, uint8_t* buff, size_t nbyte)
 {
     jpeg_decode_session_t* session = (jpeg_decode_session_t*)jd->device;
     size_t remaining = session->jpeg_size - session->jpeg_pos;
@@ -25,7 +25,7 @@ static size_t jpeg_decode_input(JDEC* jd, uint8_t* buff, size_t nbyte)
     return nread;
 }
 
-static int jpeg_decode_output(JDEC* jd, void* bitmap, JRECT* rect)
+JD_FPTRGROUP("tjpgd_output") static int jpeg_decode_output(JDEC* jd, void* bitmap, JRECT* rect)
 {
     jpeg_decode_session_t* session = (jpeg_decode_session_t*)jd->device;
     const uint8_t* src = (const uint8_t*)bitmap;
