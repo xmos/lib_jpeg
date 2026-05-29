@@ -13,7 +13,7 @@ xmake_template = Template(f'{make} -C $src_dir/build')
 
 # List of folders
 examples = [
-    "app_vx4_sram",
+    "app_vx4_encode_sram",
 ]
 
 # Run each command

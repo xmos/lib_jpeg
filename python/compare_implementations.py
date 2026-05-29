@@ -4,14 +4,14 @@ Compare JPEG encoder implementations.
 
 Compares outputs from different lib_jpeg builds:
   - PIL Q50:  Reference encoder (Python's libjpeg)
-  - XCORE:    VPU-accelerated encoder (app_ddr or app_sram)
-  - x86:      C reference implementation (app_x86)
+  - XCORE:    VPU-accelerated encoder (app_xs3_encode_ddr or app_xs3_encode_sram)
+  - x86:      C reference implementation (app_x86_encode)
 
 Displays PSNR, SSIM, and MAE metrics to assess quality.
 
 Usage:
-  python compare_implementations.py                    # Default: use app_sram
-  python compare_implementations.py --target ddr      # Use app_ddr
+  python compare_implementations.py                   # Default: use app_xs3_encode_sram
+  python compare_implementations.py --target ddr      # Use app_xs3_encode_ddr
   python compare_implementations.py --show            # Display images
   python compare_implementations.py --save            # Save comparison image
 """
@@ -159,11 +159,11 @@ def main():
     lib_jpeg = cwd.parent
     
     if args.target == "ddr":
-        xcore_folder = lib_jpeg / "examples" / "app_ddr"
+        xcore_folder = lib_jpeg / "examples" / "app_xs3_encode_ddr"
     else:
-        xcore_folder = lib_jpeg / "examples" / "app_sram"
+        xcore_folder = lib_jpeg / "examples" / "app_xs3_encode_sram"
     
-    x86_folder = lib_jpeg / "examples" / "app_x86"
+    x86_folder = lib_jpeg / "examples" / "app_x86_encode"
     
     xcore_path = xcore_folder / "test.jpg"
     x86_path = x86_folder / "test_x86.jpg"

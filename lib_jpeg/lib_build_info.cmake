@@ -3,6 +3,7 @@ set(LIB_VERSION 1.0.0)
 set(LIB_INCLUDES 
     api 
     src 
+    ../third_party/TJpgDec/src
     src/target 
         src/target/vx4
         src/target/xs3
@@ -12,9 +13,12 @@ set(LIB_INCLUDES
 
 set(LIB_DEPENDENT_MODULES "")
 
-set(LIB_OPTIONAL_HEADERS "")
+set(LIB_OPTIONAL_HEADERS jpeg_conf.h)
 
 set(LIB_COMPILER_FLAGS -Os
                        -g)
+
+set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS}
+                                       -Wno-xcore-fptrgroup)
 
 XMOS_REGISTER_MODULE()

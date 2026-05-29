@@ -1,42 +1,58 @@
 :orphan:
 
-##############################
-lib_template: Template library
-##############################
+########
+lib_jpeg
+########
 
 :vendor: XMOS
 :version: 1.0.0
-:scope: General Use
-:description: A template for making XMOS libraries
-:category: General Purpose
+:scope: Demonstration
+:description: JPEG image encoding and decoding
+:category: General purpose
 :keywords:
-:devices: xcore-200, xcore.ai
+:devices: xcore.ai
 
 *******
 Summary
 *******
 
-A brief description of the library goes here. This should be a single paragraph.
-This will be the summary that appears on the XMOS website.
+``lib_jpeg`` provides baseline JPEG encoding optimized for XCORE devices and
+baseline JPEG decoding based on ChaN's Tiny JPEG Decompressor (TJpgDec). The
+encoder supports RGB and YCbCr input and uses the XCORE VPU where available.
+The decoder accepts JPEG data from memory and writes RGB888 pixels to a caller
+provided output buffer.
 
 ********
 Features
 ********
 
-* A bullet-point list of features of the library goes here.
-* This should be a concise summary of the library's capabilities.
+* Baseline JPEG encoding with fixed Q50 quantization.
+* RGB and YCbCr encoder input formats.
+* 4:2:0 encoder chroma subsampling.
+* xcore VPU accelerated DCT and colour conversion where available.
+* Baseline JPEG decoding via TJpgDec.
+* Memory-to-memory decoder API with caller-managed work and output buffers.
+* RGB888 decoder output.
+* File, SRAM and DDR example applications.
+* xcore.ai decoder example that reads ``xmos-sw-ip.jpg`` and writes ``decoded.bmp``.
+* Unity unit tests including decode coverage.
 
 ************
 Known issues
 ************
 
-* None
+* Encoder dimensions must be multiples of 16.
+* Encoder input must be 3-channel RGB or YCbCr.
+* Encoder output quality is fixed at Q50.
+* Decoder output format is RGB888.
+* The xcore.ai decode example decodes ``xmos-sw-ip.jpg`` at half scale for xcore.ai memory use.
+* Progressive JPEG is not supported by the decoder.
 
 ****************
 Development repo
 ****************
 
-* `lib_template <https://www.github.com/xmos/lib_template>`_ (https://www.github.com/xmos/lib_template)
+* `lib_jpeg <https://www.github.com/xmos-innovation/lib_jpeg>`_ (https://www.github.com/xmos-innovation/lib_jpeg)
 
 **************
 Required tools
@@ -48,8 +64,7 @@ Required tools
 Required libraries (dependencies)
 *********************************
 
-* `lib_logging <https://www.xmos.com/libraries/lib_logging>`_ (https://www.xmos.com/libraries/lib_logging)
-* `lib_xassert <https://www.xmos.com/libraries/lib_xassert>`_ (https://www.xmos.com/libraries/lib_xassert)
+* None
 
 *************************
 Related application notes
@@ -62,4 +77,4 @@ Support
 *******
 
 This package is supported by XMOS Ltd. Issues can be raised against the software at
-`www.xmos.com/support <https://www.xmos.com/support>`_ or using GitHub `issues <https://github.com/xmos/lib_template/issues>`_.
+`www.xmos.com/support <https://www.xmos.com/support>`_ or using GitHub `issues <https://github.com/xmos-innovation/lib_jpeg/issues>`_.

@@ -9,9 +9,9 @@ Features:
   - Optionally display images side-by-side
 
 Usage:
-  python validate_jpeg.py                         # Default: app_sram/test.jpg
-  python validate_jpeg.py --target ddr            # Validate app_ddr output
-  python validate_jpeg.py --target x86            # Validate app_x86 output
+  python validate_jpeg.py                         # Default: app_xs3_encode_sram/test.jpg
+  python validate_jpeg.py --target ddr            # Validate app_xs3_encode_ddr output
+  python validate_jpeg.py --target x86            # Validate app_x86_encode output
   python validate_jpeg.py --file path/to/test.jpg # Custom file
   python validate_jpeg.py --show                  # Display comparison
 """
@@ -131,12 +131,12 @@ def main():
         reference_path = Path(args.reference) if args.reference else None
     else:
         if args.target == "ddr":
-            example_folder = lib_jpeg / "examples" / "app_ddr"
+            example_folder = lib_jpeg / "examples" / "app_xs3_encode_ddr"
         elif args.target == "x86":
-            example_folder = lib_jpeg / "examples" / "app_x86"
+            example_folder = lib_jpeg / "examples" / "app_x86_encode"
             jpeg_path = example_folder / "test_x86.jpg"
         else:  # sram
-            example_folder = lib_jpeg / "examples" / "app_sram"
+            example_folder = lib_jpeg / "examples" / "app_xs3_encode_sram"
         
         if args.target != "x86":
             jpeg_path = example_folder / "test.jpg"

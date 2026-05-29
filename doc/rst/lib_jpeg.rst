@@ -1,6 +1,6 @@
-############################
-lib_jpeg: JPEG Encoder Library
-############################
+########################################
+lib_jpeg: JPEG Encoder & Decoder Library
+########################################
 
 ************
 Introduction
@@ -58,9 +58,9 @@ Initialization
 
 .. code-block:: c
 
-    void jpeg_start(jpeg_encoder_t* enc, void* dst, 
-                    uint16_t height, uint16_t width, uint16_t channels,
-                    enum Colorspace colorspace);
+    void jpeg_encode_start(jpeg_encode_t* enc, void* dst,
+                           uint16_t height, uint16_t width, uint16_t channels,
+                           enum Colorspace colorspace);
 
 Initialize the encoder and write JPEG headers.
 
@@ -78,13 +78,13 @@ Encoding
 
 .. code-block:: c
 
-    void jpeg_encode(jpeg_encoder_t* enc, const int8_t* src);
+    void jpeg_encode(jpeg_encode_t* enc, const int8_t* src);
 
 Encode the image data. For RGB input, performs RGB-to-YCbCr conversion internally.
 
 **Parameters:**
 
-- ``enc``: Encoder state (initialized by ``jpeg_start``)
+- ``enc``: Encoder state (initialized by ``jpeg_encode_start``)
 - ``src``: Source image data (row-major, interleaved channels)
 
 Finalization
@@ -92,7 +92,7 @@ Finalization
 
 .. code-block:: c
 
-    size_t jpeg_finish(jpeg_encoder_t* enc);
+    size_t jpeg_encode_finish(jpeg_encode_t* enc);
 
 Flush remaining data and write JPEG footer.
 
@@ -107,7 +107,7 @@ Use these macros to allocate output buffers:
 
     // Conservative estimate (safe for natural images)
     #define JPEG_OUTPUT_SIZE_SAFE(w, h, c)  ((w * h * c / 4) + 620)
-    
+
     // Worst case (for pathological images)
     #define JPEG_OUTPUT_SIZE_MAX(w, h, c)   ((w * h * c) + 620)
 
@@ -118,22 +118,22 @@ Example Usage
 .. code-block:: c
 
     #include "jpeg.h"
-    
+
     #define WIDTH   160
     #define HEIGHT  128
     #define CHANS   3
-    
+
     // Allocate output buffer
     uint8_t jpeg_out[JPEG_OUTPUT_SIZE_SAFE(WIDTH, HEIGHT, CHANS)];
-    
+
     // Encoder state (must be 8-byte aligned)
-    jpeg_encoder_t enc DWORD_ALIGNED;
-    
+    jpeg_encode_t enc DWORD_ALIGNED;
+
     // Encode RGB image
-    jpeg_start(&enc, jpeg_out, HEIGHT, WIDTH, CHANS, RGB);
+    jpeg_encode_start(&enc, jpeg_out, HEIGHT, WIDTH, CHANS, RGB);
     jpeg_encode(&enc, image_data);
-    size_t size = jpeg_finish(&enc);
-    
+    size_t size = jpeg_encode_finish(&enc);
+
     // Write to file
     FILE* f = fopen("output.jpg", "wb");
     fwrite(jpeg_out, 1, size, f);
@@ -145,8 +145,8 @@ Example Applications
 
 Three example applications demonstrate different use cases:
 
-app_sram (XCORE, SRAM)
-======================
+app_xs3_encode_sram (XCORE, SRAM)
+=================================
 
 Encodes an image stored in SRAM memory. Best for small images or when DDR is unavailable.
 
@@ -156,16 +156,16 @@ Encodes an image stored in SRAM memory. Best for small images or when DDR is una
 
     cd lib_jpeg/python
     python generate_test_data.py --target sram
-    
-    cd ../examples/app_sram
+
+    cd ../examples/app_xs3_encode_sram
     cmake -G Ninja -B build
     ninja -C build
-    xrun --xscope bin/app_sram.xe
+    xrun --xscope bin/app_xs3_encode_sram.xe
 
 Output is written to ``test.jpg`` via xscope file I/O.
 
-app_ddr (XCORE, DDR)
-====================
+app_xs3_encode_ddr (XCORE, DDR)
+===============================
 
 Encodes an image stored in external DDR memory. Use for larger images.
 
@@ -175,14 +175,14 @@ Encodes an image stored in external DDR memory. Use for larger images.
 
     cd lib_jpeg/python
     python generate_test_data.py --target ddr
-    
-    cd ../examples/app_ddr
+
+    cd ../examples/app_xs3_encode_ddr
     cmake -G Ninja -B build
     ninja -C build
-    xrun --xscope bin/app_ddr.xe
+    xrun --xscope bin/app_xs3_encode_ddr.xe
 
-app_x86 (Native x86/x64)
-========================
+app_x86_encode (Native x86/x64)
+===============================
 
 Runs the JPEG encoder on a host PC using reference C implementations.
 Useful for testing without XCORE hardware.
@@ -193,11 +193,11 @@ Useful for testing without XCORE hardware.
 
     cd lib_jpeg/python
     python generate_test_data.py --target x86
-    
-    cd ../examples/app_x86
+
+    cd ../examples/app_x86_encode
     cmake -G Ninja -B build
     ninja -C build
-    bin\app_x86.exe
+    bin\app_x86_encode.exe
 
 **Build and run (Linux/macOS):**
 
@@ -205,7 +205,7 @@ Useful for testing without XCORE hardware.
 
     cmake -G Ninja -B build
     ninja -C build
-    ./bin/app_x86
+    ./bin/app_x86_encode
 
 Output is written to ``test_x86.jpg``.
 
@@ -303,18 +303,18 @@ Generates C header files with embedded image data for the example applications.
 
 .. code-block:: bash
 
-    # Generate for app_sram (default)
+    # Generate for app_xs3_encode_sram (default)
     python generate_test_data.py
-    
-    # Generate for app_ddr
+
+    # Generate for app_xs3_encode_ddr
     python generate_test_data.py --target ddr
-    
-    # Generate for app_x86
+
+    # Generate for app_x86_encode
     python generate_test_data.py --target x86
-    
+
     # Use YCbCr colorspace (skips RGB->YCbCr in encoder)
     python generate_test_data.py --colorspace ycbcr
-    
+
     # Custom dimensions
     python generate_test_data.py --width 320 --height 240
 
@@ -325,15 +325,15 @@ Validates JPEG output and displays metrics.
 
 .. code-block:: bash
 
-    # Validate app_sram output (default)
+    # Validate app_xs3_encode_sram output (default)
     python validate_jpeg.py
-    
-    # Validate app_ddr output
+
+    # Validate app_xs3_encode_ddr output
     python validate_jpeg.py --target ddr
-    
-    # Validate app_x86 output
+
+    # Validate app_x86_encode output
     python validate_jpeg.py --target x86
-    
+
     # Display images side-by-side
     python validate_jpeg.py --show
 
@@ -344,15 +344,15 @@ Compares JPEG outputs from different implementations (PIL reference, XCORE, x86)
 
 .. code-block:: bash
 
-    # Compare using app_sram (default)
+    # Compare using app_xs3_encode_sram (default)
     python compare_implementations.py
-    
-    # Compare using app_ddr
+
+    # Compare using app_xs3_encode_ddr
     python compare_implementations.py --target ddr
-    
+
     # Display images side-by-side
     python compare_implementations.py --show
-    
+
     # Save comparison image
     python compare_implementations.py --save
 
@@ -378,7 +378,7 @@ API Reference
 Types
 =====
 
-``jpeg_encoder_t``
+``jpeg_encode_t``
     Encoder state structure. Must be declared with ``DWORD_ALIGNED`` attribute.
 
 ``enum Colorspace``
@@ -387,13 +387,13 @@ Types
 Functions
 =========
 
-``jpeg_start()``
+``jpeg_encode_start()``
     Initialize encoder and write JPEG headers.
 
 ``jpeg_encode()``
     Encode image data.
 
-``jpeg_finish()``
+``jpeg_encode_finish()``
     Finalize JPEG and return output size.
 
 Macros
@@ -419,8 +419,8 @@ v1.1.0
 ======
 
 - Added x86/x64 portability with reference C implementations
-- Added ``app_x86`` example for native host testing
-- Added ``app_sram`` example for SRAM-only builds
+- Added ``app_x86_encode`` example for native host testing
+- Added ``app_xs3_encode_sram`` example for SRAM-only builds
 - Unified Python tools (generate_test_data.py, validate_jpeg.py, compare_implementations.py)
 - Added Unity-based unit tests for DCT and RGB2YCbCr functions
 - Simplified API: single ``jpeg_encode()`` function handles all colorspaces

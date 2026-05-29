@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 include($ENV{XMOS_CMAKE_PATH}/xcommon.cmake)
-project(app_ddr)
+project(app_xs3_encode_sram)
 
 # root
 set(XMOS_SANDBOX_DIR ${CMAKE_SOURCE_DIR}/../../..)
@@ -15,7 +15,6 @@ set(APP_COMPILER_FLAGS
   -report
   -Wall
   -fxscope
-  -mcmodel=large
   -Wno-missing-braces
 )
 

@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief JPEG encoder example for host (x86/x64) testing
+ * @brief JPEG encode example for host (x86/x64) testing
  * 
  * Uses reference C implementations (no assembly).
  * Generate test data with: python python/generate_test_data_sram.py
@@ -24,14 +24,14 @@ int main(void)
 {
     int8_t* src = (int8_t*)image_data;
     
-    jpeg_encoder_t enc;
+    jpeg_encode_t enc;
     memset(&enc, 0, sizeof(enc));
     
     clock_t t0 = clock();
     
-    jpeg_start(&enc, dst, IMG_HEIGHT, IMG_WIDTH, IMG_CHANS, DATA_FORMAT);
+    jpeg_encode_start(&enc, dst, IMG_HEIGHT, IMG_WIDTH, IMG_CHANS, DATA_FORMAT);
     jpeg_encode(&enc, src);
-    size_t size = jpeg_finish(&enc);
+    size_t size = jpeg_encode_finish(&enc);
     
     clock_t t1 = clock();
     double elapsed_ms = (double)(t1 - t0) * 1000.0 / CLOCKS_PER_SEC;

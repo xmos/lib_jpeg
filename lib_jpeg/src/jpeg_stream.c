@@ -105,7 +105,7 @@ int bitsize(int16_t x)
 }
 
 /** Push bytes from current_word into bitstream, handling 0xFF byte stuffing */
-void update_bitstream(struct JPEG_enc_stream* s, uint32_t word, int word_bits, int stream_wlen)
+void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int stream_wlen)
 {
     assert(s->numel <= N);
     
@@ -134,7 +134,7 @@ void update_bitstream(struct JPEG_enc_stream* s, uint32_t word, int word_bits, i
 }
 
 /** Encode a DC/AC coefficient: Huffman code + amplitude bits */
-void add_element(struct JPEG_enc_stream* s,
+void add_element(jpeg_encode_stream_t* s,
     uint32_t* word, int* word_bits,
     int16_t amplitude, int16_t table_idx, int isDC,
     const uint16_t* dc_code, const int* dc_size,
@@ -175,7 +175,7 @@ void add_element(struct JPEG_enc_stream* s,
 }
 
 /** Encode one 8x8 block: DC differential + AC run-length encoding */
-void block_enc(struct JPEG_enc_stream* s,
+void block_enc(jpeg_encode_stream_t* s,
     uint32_t* word, int* word_bits, int16_t* prevDC,
     const int16_t* coeffs,
     const uint16_t* dc_code, const int* dc_size,
@@ -216,7 +216,7 @@ void block_enc(struct JPEG_enc_stream* s,
 
 /** Process one 8x8 block: DCT -> Quantize -> Zigzag -> Huffman encode */
 static void process_block(
-    struct JPEG_enc_stream* s, uint32_t* word, int* word_bits, int16_t* prevDC,
+    jpeg_encode_stream_t* s, uint32_t* word, int* word_bits, int16_t* prevDC,
     int8_t data_unit[8][8],
     const int32_t Q_mul[8][8], int Q_rshift,
     const uint16_t* dc_code, const int* dc_size,
@@ -232,7 +232,7 @@ static void process_block(
     block_enc(s, word, word_bits, prevDC, zigzag, dc_code, dc_size, ac_code, ac_size);
 }
 
-void streaming_jpeg_enc_subimage(struct JPEG_enc_stream* s,
+void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
     uint32_t* word, int* word_bits,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
     const int8_t* inBuf, uint16_t row_stride, const Colorspace in_cspace)
@@ -286,7 +286,7 @@ void streaming_jpeg_enc_subimage(struct JPEG_enc_stream* s,
 }
 
 /** Flush remaining bits to bitstream with 1-bit padding to byte boundary */
-void streaming_jpeg_empty_buffer_and_bit_padding(struct JPEG_enc_stream* s, uint32_t* word, int* word_bits)
+void jpeg_encode_stream_flush_padding(jpeg_encode_stream_t* s, uint32_t* word, int* word_bits)
 {
     // Pad to byte boundary with 1s
     if (*word_bits % 8 != 0) {

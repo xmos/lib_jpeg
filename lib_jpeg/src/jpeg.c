@@ -321,7 +321,7 @@ static void write_sof(void** imageFile, uint16_t rows, uint16_t cols, uint16_t c
     mem_write(sof, sizeof(sof), imageFile);
 }
 
-void init_jpeg(void** imageFile, uint16_t rows, uint16_t cols, uint16_t chans)
+void jpeg_encode_write_header(void** imageFile, uint16_t rows, uint16_t cols, uint16_t chans)
 {
     mem_write(jpeg_dqt_luminance, jpeg_dqt_luminance_size, imageFile);
     mem_write(jpeg_dqt_chrominance, jpeg_dqt_chrominance_size, imageFile);
@@ -329,7 +329,7 @@ void init_jpeg(void** imageFile, uint16_t rows, uint16_t cols, uint16_t chans)
     mem_write(jpeg_fixed_tables, jpeg_fixed_tables_size, imageFile);
 }
 
-void finalize_jpeg(void** imageFile)
+void jpeg_encode_write_footer(void** imageFile)
 {
     const uint8_t eoi[] = { 0xFF, 0xD9 };
     mem_write(eoi, 2, imageFile);
@@ -339,9 +339,9 @@ void finalize_jpeg(void** imageFile)
 // High-Level API
 // ============================================================================
 
-static void flush_bitstream(jpeg_encoder_t* enc, uint16_t restart)
+static void flush_bitstream(jpeg_encode_t* enc, uint16_t restart)
 {
-    struct JPEG_enc_stream* s = &enc->stream;
+    jpeg_encode_stream_t* s = &enc->stream;
     
     // Write full words
     if (s->numel > 0) {
@@ -367,8 +367,8 @@ static void flush_bitstream(jpeg_encoder_t* enc, uint16_t restart)
     s->numel = 0;
 }
 
-void jpeg_start(
-    jpeg_encoder_t* enc, 
+void jpeg_encode_start(
+    jpeg_encode_t* enc, 
     void* dst, 
     uint16_t rows, 
     uint16_t cols, 
@@ -404,10 +404,10 @@ void jpeg_start(
     enc->stream.numel = 0;
     
     // Write JPEG header
-    init_jpeg(&enc->dst, rows, cols, IN_CHANS);
+    jpeg_encode_write_header(&enc->dst, rows, cols, IN_CHANS);
 }
 
-void jpeg_encode(jpeg_encoder_t* enc, const void* src)
+void jpeg_encode(jpeg_encode_t* enc, const void* src)
 {
     const int8_t* img = (const int8_t*)src;
     Colorspace cspace = enc->colorspace;
@@ -417,14 +417,14 @@ void jpeg_encode(jpeg_encoder_t* enc, const void* src)
     for (int row = 0; row < enc->rows; row += IN_ROWS) {
         for (int col = 0; col < enc->cols; col += IN_COLS) {
             // Encode 16x IN_COLS chunk
-            streaming_jpeg_enc_subimage(&enc->stream,
+            jpeg_encode_stream_subimage(&enc->stream,
                 &enc->word, &enc->word_bits,
                 &enc->prevDC_Y, &enc->prevDC_Cb, &enc->prevDC_Cr,
                 img + (row * enc->row_stride + col * IN_CHANS),
                 enc->row_stride, cspace);
             
             // Flush bitstream
-            streaming_jpeg_empty_buffer_and_bit_padding(&enc->stream,
+            jpeg_encode_stream_flush_padding(&enc->stream,
                 &enc->word, &enc->word_bits);
             
             // Determine restart marker (0 for last block)
@@ -442,8 +442,8 @@ void jpeg_encode(jpeg_encoder_t* enc, const void* src)
     }
 }
 
-size_t jpeg_finish(jpeg_encoder_t* enc)
+size_t jpeg_encode_finish(jpeg_encode_t* enc)
 {
-    finalize_jpeg(&enc->dst);
+    jpeg_encode_write_footer(&enc->dst);
     return (size_t)((uint8_t*)enc->dst - (uint8_t*)enc->dst_start);
 }
