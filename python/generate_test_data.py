@@ -3,12 +3,12 @@
 Generate C header file with image data for lib_jpeg examples.
 
 Supports multiple targets and colorspaces:
-  - app_ddr:  DDR memory layout with __attribute__((section(".ExtMem_data")))
-  - app_sram: SRAM layout with const int8_t array
-  - app_x86:  SRAM-style layout (portable)
+  - app_xs3_encode_ddr:  DDR memory layout with __attribute__((section(".ExtMem_data")))
+  - app_xs3_encode_sram: SRAM layout with const int8_t array
+  - app_x86_encode:       SRAM-style layout (portable)
 
 Usage:
-  python generate_test_data.py                    # Default: app_sram, RGB
+  python generate_test_data.py                    # Default: app_xs3_encode_sram, RGB
   python generate_test_data.py --target ddr       # DDR memory layout
   python generate_test_data.py --target sram      # SRAM layout (default)
   python generate_test_data.py --target x86       # x86 native (same as sram)
@@ -149,13 +149,13 @@ def main():
     lib_jpeg = cwd.parent
     
     if args.target == "ddr":
-        example_folder = lib_jpeg / "examples" / "app_ddr"
+        example_folder = lib_jpeg / "examples" / "app_xs3_encode_ddr"
         header_name = "DDR_image_data.h"
     elif args.target == "x86":
-        example_folder = lib_jpeg / "examples" / "app_x86"
+        example_folder = lib_jpeg / "examples" / "app_x86_encode"
         header_name = "image_data.h"
     else:  # sram
-        example_folder = lib_jpeg / "examples" / "app_sram"
+        example_folder = lib_jpeg / "examples" / "app_xs3_encode_sram"
         header_name = "SRAM_image_data.h"
     
     # Find input image

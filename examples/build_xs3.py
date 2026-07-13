@@ -13,8 +13,9 @@ xmake_template = Template(f'{make} -C $src_dir/build')
 
 # List of folders
 examples = [
-    "app_xs3a_ddr",
-    "app_xs3a_sram",
+    "app_xs3_encode_ddr",
+    "app_xs3_encode_sram",
+    "app_xs3_decode_file",
 ]
 
 # Run each command

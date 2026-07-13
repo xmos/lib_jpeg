@@ -36,13 +36,13 @@ int flip_bits(int16_t x, int n);
 int bitsize(int16_t x);
 
 /** Append Huffman-coded element (runlength + amplitude) to bitstream */
-void add_element(struct JPEG_enc_stream* s, uint32_t* word, int* word_bits,
+void add_element(jpeg_encode_stream_t* s, uint32_t* word, int* word_bits,
     int16_t amplitude, int16_t table_idx, int isDC,
     const uint16_t* dc_code, const int* dc_size,
     const uint16_t* ac_code, const int* ac_size);
 
 /** Encode DC and AC coefficients from zigzag-ordered block */
-void block_enc(struct JPEG_enc_stream* s, uint32_t* word, int* word_bits,
+void block_enc(jpeg_encode_stream_t* s, uint32_t* word, int* word_bits,
     int16_t* prevDC, const int16_t* coeffs,
     const uint16_t* dc_code, const int* dc_size,
     const uint16_t* ac_code, const int* ac_size);
@@ -52,11 +52,11 @@ void block_enc(struct JPEG_enc_stream* s, uint32_t* word, int* word_bits,
  * ============================================================================ */
 
 /** Encode 16 rows of image (4:2:0 subsampling): RGB->YCbCr, DCT, quant, Huffman */
-void streaming_jpeg_enc_subimage(struct JPEG_enc_stream* s,
+void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
     uint32_t* word, int* word_bits,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
     const int8_t* in, uint16_t row_stride, Colorspace cspace);
 
 /** Flush remaining bits with 1-bit padding to byte boundary */
-void streaming_jpeg_empty_buffer_and_bit_padding(struct JPEG_enc_stream* s,
+void jpeg_encode_stream_flush_padding(jpeg_encode_stream_t* s,
     uint32_t* word, int* word_bits);

@@ -13,7 +13,7 @@ xmake_template = Template(f'{make} -C $src_dir/build')
 
 # List of folders
 examples = [
-    "app_x86",
+    "app_x86_encode",
     "app_x86_ycbcr",
 ]
 

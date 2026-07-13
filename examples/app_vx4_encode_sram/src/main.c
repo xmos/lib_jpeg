@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief JPEG encoder example using SRAM memory (VX4)
+ * @brief JPEG encode example using VX4 SRAM memory
  * 
  * This example demonstrates JPEG encoding with image data in internal SRAM.
  * Generate test data with: python python/generate_test_data_sram.py
@@ -27,17 +27,17 @@ int8_t dst[DST_SIZE];
 
 int main()
 {
-    printf("JPEG Encoder Example (SRAM Image Data) - VX4\n");
+    printf("JPEG Encode Example (VX4 SRAM Image Data)\n");
     int8_t* src = (int8_t*)image_data;
     
-    jpeg_encoder_t enc DWORD_ALIGNED;
+    jpeg_encode_t enc DWORD_ALIGNED;
     uint32_t t0, t1;
     
     t0 = get_reference_time();
     
-    jpeg_start(&enc, dst, IMG_HEIGHT, IMG_WIDTH, IMG_CHANS, DATA_FORMAT);
+    jpeg_encode_start(&enc, dst, IMG_HEIGHT, IMG_WIDTH, IMG_CHANS, DATA_FORMAT);
     jpeg_encode(&enc, src);
-    size_t size = jpeg_finish(&enc);
+    size_t size = jpeg_encode_finish(&enc);
     
     t1 = get_reference_time();
     

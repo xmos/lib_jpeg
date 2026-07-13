@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief JPEG encoder example using DDR memory
+ * @brief JPEG encode example using XS3 DDR memory
  * 
  * This example demonstrates JPEG encoding with image data in external DDR memory.
  * Generate test data with: python python/generate_test_data.py
@@ -28,17 +28,19 @@ extern char DDR[];
 
 int main()
 {
+    printf("JPEG Encode Example (XS3 DDR Image Data)\n");
+
     int8_t* src = (int8_t*)&DDR[0];
     void*   dst = (void*)&DDR[DDR_IMG_SIZE];
     
-    jpeg_encoder_t enc DWORD_ALIGNED;
+    jpeg_encode_t enc DWORD_ALIGNED;
     uint32_t t0, t1;
     
     t0 = get_reference_time();
     
-    jpeg_start(&enc, dst, DDR_IMG_HEIGHT, DDR_IMG_WIDTH, DDR_IMG_CHANS, DATA_FORMAT);
+    jpeg_encode_start(&enc, dst, DDR_IMG_HEIGHT, DDR_IMG_WIDTH, DDR_IMG_CHANS, DATA_FORMAT);
     jpeg_encode(&enc, src);
-    size_t size = jpeg_finish(&enc);
+    size_t size = jpeg_encode_finish(&enc);
     
     t1 = get_reference_time();
     
