@@ -1,7 +1,7 @@
 # This file provides overrides to the Doxyfile configuration
 
 PROJECT_NAME           = lib_jpeg
-PROJECT_BRIEF          = "XMOS JPEG Encoder & Decoder Library"
+PROJECT_BRIEF          = "JPEG image encoding and decoding"
 
 INPUT                  = ../lib_jpeg/api
 
