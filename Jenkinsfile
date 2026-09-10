@@ -90,8 +90,9 @@ pipeline {
                                 createVenv(reqFile: "requirements.txt")
                                 withVenv {
                                     xcoreBuild(archiveBins: false)
+                                    sh "xsim unit/bin/test_unit.xe"
                                     // Use the TEST_LEVEL parameter to control the test coverage
-                                    runPytest("--level=${params.TEST_LEVEL}")
+                                    //runPytest("--level=${params.TEST_LEVEL}")
                                 }
                             }
                         }

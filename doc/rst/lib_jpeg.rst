@@ -371,64 +371,49 @@ Constraints
 - Quality fixed at Q50 (ISO standard quantization tables)
 - 4:2:0 chroma subsampling only
 
+.. *************
+.. API Reference
+.. *************
+
+.. Types
+.. =====
+
+.. ``jpeg_encode_t``
+..     Encoder state structure. Must be declared with ``DWORD_ALIGNED`` attribute.
+
+.. ``enum Colorspace``
+..     Input colorspace: ``RGB``, ``BGR``, ``YCbCr``, ``YUV``, ``GRAY``, etc.
+
+.. Functions
+.. =========
+
+.. ``jpeg_encode_start()``
+..     Initialize encoder and write JPEG headers.
+
+.. ``jpeg_encode()``
+..     Encode image data.
+
+.. ``jpeg_encode_finish()``
+..     Finalize JPEG and return output size.
+
+.. Macros
+.. ======
+
+.. ``JPEG_OUTPUT_SIZE_SAFE(w, h, c)``
+..     Conservative buffer size estimate.
+
+.. ``JPEG_OUTPUT_SIZE_MAX(w, h, c)``
+..     Worst-case buffer size.
+
+.. ``DWORD_ALIGNED``
+..     8-byte alignment attribute for encoder state.
+
+.. ``WORD_ALIGNED``
+..     4-byte alignment attribute.
+
 *************
 API Reference
 *************
 
-Types
-=====
-
-``jpeg_encode_t``
-    Encoder state structure. Must be declared with ``DWORD_ALIGNED`` attribute.
-
-``enum Colorspace``
-    Input colorspace: ``RGB``, ``BGR``, ``YCbCr``, ``YUV``, ``GRAY``, etc.
-
-Functions
-=========
-
-``jpeg_encode_start()``
-    Initialize encoder and write JPEG headers.
-
-``jpeg_encode()``
-    Encode image data.
-
-``jpeg_encode_finish()``
-    Finalize JPEG and return output size.
-
-Macros
-======
-
-``JPEG_OUTPUT_SIZE_SAFE(w, h, c)``
-    Conservative buffer size estimate.
-
-``JPEG_OUTPUT_SIZE_MAX(w, h, c)``
-    Worst-case buffer size.
-
-``DWORD_ALIGNED``
-    8-byte alignment attribute for encoder state.
-
-``WORD_ALIGNED``
-    4-byte alignment attribute.
-
-**********
-Changelog
-**********
-
-v1.1.0
-======
-
-- Added x86/x64 portability with reference C implementations
-- Added ``app_x86_encode`` example for native host testing
-- Added ``app_xs3_encode_sram`` example for SRAM-only builds
-- Unified Python tools (generate_test_data.py, validate_jpeg.py, compare_implementations.py)
-- Added Unity-based unit tests for DCT and RGB2YCbCr functions
-- Simplified API: single ``jpeg_encode()`` function handles all colorspaces
-
-v1.0.0
-======
-
-- Initial release
-- VPU-accelerated JPEG encoding for XCORE-AI
-- DDR memory support
-- RGB and YCbCr input support
+.. doxygenfile:: jpeg.h
+   :project: lib_jpeg

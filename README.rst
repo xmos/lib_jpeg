@@ -1,8 +1,8 @@
 :orphan:
 
-########
-lib_jpeg
-########
+##########################################
+lib_jpeg: JPEG image encoding and decoding
+##########################################
 
 :vendor: XMOS
 :version: 1.0.0

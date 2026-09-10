@@ -1,3 +1,5 @@
+# Copyright 2026 XMOS LIMITED.
+# This Software is subject to the terms of the XMOS Public Licence: Version 1.
 # This file builds all examples in the examples folder within a single script.
 
 import subprocess

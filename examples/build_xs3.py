@@ -1,3 +1,5 @@
+# Copyright 2026 XMOS LIMITED.
+# This Software is subject to the terms of the XMOS Public Licence: Version 1.
 # This file builds all examples in the examples folder within a single script.
 
 import subprocess
@@ -14,7 +16,7 @@ xmake_template = Template(f'{make} -C $src_dir/build')
 # List of folders
 examples = [
     "app_xs3_encode_ddr",
-    "app_xs3_encode_sram",
+    "app_encode_sram",
     "app_xs3_decode_file",
 ]
 
@@ -27,5 +29,5 @@ for example in examples:
     # build
     xmake_cmd = xmake_template.substitute(src_dir=src_dir)
     xmake_result = subprocess.run(xmake_cmd, shell=True, check=True)
-    
+
 print("\n>> build OK")

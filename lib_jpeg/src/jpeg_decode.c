@@ -1,3 +1,5 @@
+// Copyright 2026 XMOS LIMITED.
+// This Software is subject to the terms of the XMOS Public Licence: Version 1.
 #include "jpeg.h"
 
 #include "tjpgd.h"
@@ -10,6 +12,8 @@ typedef struct {
     size_t rgb_out_size;
     size_t output_stride;
 } jpeg_decode_session_t;
+
+static inline int MIN(int x, int y) { return (((x) < (y)) ? (x) : (y)); }
 
 JD_FPTRGROUP("tjpgd_input") static size_t jpeg_decode_input(JDEC* jd, uint8_t* buff, size_t nbyte)
 {

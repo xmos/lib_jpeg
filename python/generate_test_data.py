@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2025-2026 XMOS LIMITED.
+# This Software is subject to the terms of the XMOS Public Licence: Version 1.
 """
 Generate C header file with image data for lib_jpeg examples.
 
