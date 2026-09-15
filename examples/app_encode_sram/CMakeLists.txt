@@ -24,7 +24,9 @@ endif()
 if(APP_HW_TARGET STREQUAL "XK-EVK-XU316")
     set(APP_COMPILER_FLAGS  ${APP_COMPILER_FLAGS}
                             -O3
+                            -fxscope
     )
+    set(APP_XSCOPE_SRCS config.xscope)
 
 elseif(APP_HW_TARGET STREQUAL "XK-EVK-XU416")
     set(APP_COMPILER_FLAGS  ${APP_COMPILER_FLAGS}
@@ -34,7 +36,7 @@ elseif(APP_HW_TARGET STREQUAL "XK-EVK-XU416")
 #elseif(BUILD_NATIVE)
 endif()
 
-if(NOT APP_HW_TARGET IN_LIST SUPPORTED_TARGETS)
+if(NOT BUILD_NATIVE AND NOT APP_HW_TARGET IN_LIST SUPPORTED_TARGETS)
     message(FATAL_ERROR "Unsupported target ${APP_HW_TARGET}.")
 endif()
 

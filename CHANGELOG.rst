@@ -15,7 +15,7 @@ v1.0.0
 * CHANGED:  Renamed encode examples to include ``encode`` in their names
 
 v1.0.0-alpha.2
-------
+--------------
 
 * ADDED:    x86/x64 portability with reference C implementations
 * ADDED:    ``app_x86_encode`` example for native host testing
@@ -25,7 +25,7 @@ v1.0.0-alpha.2
 - Simplified API: single ``jpeg_encode()`` function handles all colorspaces
 
 v1.0.0-alpha.1
-------
+--------------
 
 * Initial release
 - VPU-accelerated JPEG encoding for XCORE-AI

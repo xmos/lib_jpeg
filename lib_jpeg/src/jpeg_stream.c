@@ -106,8 +106,8 @@ int bitsize(int16_t x)
     return 32 - clz(abs(x));
 }
 
-static inline int MAX(int x, int y) { return (((x) > (y)) ? (x) : (y)); }
-static inline int MIN(int x, int y) { return (((x) < (y)) ? (x) : (y)); }
+static inline size_t MAX(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
+static inline size_t MIN(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
 /** Push bytes from current_word into bitstream, handling 0xFF byte stuffing */
 void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int stream_wlen)

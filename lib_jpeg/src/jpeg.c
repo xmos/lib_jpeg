@@ -13,8 +13,8 @@
 // Utilities
 // ============================================================================
 
-static inline int MAX(int x, int y) { return (((x) > (y)) ? (x) : (y)); }
-static inline int MIN(int x, int y) { return (((x) < (y)) ? (x) : (y)); }
+static inline size_t MAX(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
+static inline size_t MIN(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
 // ============================================================================
 // Zig-zag scan order for 8x8 blocks

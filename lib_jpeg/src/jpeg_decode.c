@@ -13,7 +13,7 @@ typedef struct {
     size_t output_stride;
 } jpeg_decode_session_t;
 
-static inline int MIN(int x, int y) { return (((x) < (y)) ? (x) : (y)); }
+static inline size_t MIN(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
 JD_FPTRGROUP("tjpgd_input") static size_t jpeg_decode_input(JDEC* jd, uint8_t* buff, size_t nbyte)
 {
