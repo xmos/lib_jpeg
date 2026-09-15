@@ -64,7 +64,7 @@
 
 /* Colorspace */
 /**
- * brief description
+ * Input colorspace: ``RGB``, ``BGR``, ``YCbCr``, ``YUV``, ``GRAY``, etc.
  */
 typedef enum { GRAY, BGR, BGRA, RGB, RGBA, YUV, YCbCr, UNDEFINED } Colorspace;
 
@@ -79,7 +79,8 @@ typedef struct {
 } jpeg_encode_stream_t;
 
 /**
- * jpeg_encode_t Encoder state structure. Must be DWORD_ALIGNED.
+ * Encoder state structure.
+ * Must be declared with ``DWORD_ALIGNED`` attribute.
  */
 typedef struct {
     void* dst;
@@ -127,7 +128,7 @@ typedef struct {
 /* ---------- High-Level API -------------- */
 // api
 /**
- * brief description
+ * Initialize encoder and write JPEG headers.
  */
 void jpeg_encode_start(
     jpeg_encode_t* enc,
@@ -139,12 +140,12 @@ void jpeg_encode_start(
 );
 
 /**
- *
+ * Encode image data.
  */
 void jpeg_encode(jpeg_encode_t* enc, const void* src);
 
 /**
- * brief description
+ * Finalize JPEG and return output size.
  */
 size_t jpeg_encode_finish(jpeg_encode_t* enc);
 
@@ -162,7 +163,6 @@ jpeg_decode_result_t jpeg_decode(
     jpeg_decode_info_t* info
 );
 
-// TODO - make sure these are prototyped in the source if needed
 /* Tables */
 extern uint8_t  zigzag_table[64];
 extern const int16_t dct8_matrix_16bit_shift1[16];

@@ -12,8 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <xcore/hwtimer.h>
-
 #include "SRAM_image_data.h"
 #include "jpeg.h"
 
@@ -34,26 +32,13 @@ int main()
     int8_t* src = (int8_t*)image_data;
 
     jpeg_encode_t enc DWORD_ALIGNED;
-    uint32_t t0, t1;
-
-    t0 = get_reference_time();
 
     jpeg_encode_start(&enc, dst, IMG_HEIGHT, IMG_WIDTH, IMG_CHANS, DATA_FORMAT);
     jpeg_encode(&enc, src);
     size_t size = jpeg_encode_finish(&enc);
 
-    t1 = get_reference_time();
-
-    // Checksum for verification
-    uint32_t cksum = 0;
-    for (size_t i = 0; i < size; i++) {
-        cksum += ((uint8_t*)dst)[i];
-    }
-
-    printf("Elapsed = %lu ms\n", (t1 - t0) / 100000);
     printf("Maxsize = %zu\n", DST_SIZE);
     printf("Filesize = %zu\n", size);
-    printf("checksum = %08lX\n", cksum);
 
     // Write to file
     FILE* f = fopen("test.jpg", "wb");

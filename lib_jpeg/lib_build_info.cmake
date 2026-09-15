@@ -18,7 +18,6 @@ set(LIB_OPTIONAL_HEADERS jpeg_conf.h)
 set(LIB_COMPILER_FLAGS -Os
                        -g)
 
-set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS}
-                                       -Wno-xcore-fptrgroup)
+set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS})
 
 XMOS_REGISTER_MODULE()

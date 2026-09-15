@@ -26,14 +26,35 @@
 #define JPEG_DECODE_OUTPUT_CHANS     3
 #endif
 
+
 #ifndef ALIGNMENT
+#if defined(__xcore__)
 #define ALIGNMENT(N)  __attribute__((aligned(N)))
+#else
+#define ALIGNMENT(N)
 #endif
+#endif
+
+/**
+ * 4-byte alignment attribute.
+ */
 #ifndef WORD_ALIGNED
+#if defined(__xcore__)
 #define WORD_ALIGNED  ALIGNMENT(4)
+#else
+#define WORD_ALIGNED
 #endif
+#endif
+
+/**
+ * 8-byte alignment attribute for encoder state.
+ */
 #ifndef DWORD_ALIGNED
+#if defined(__xcore__)
 #define DWORD_ALIGNED ALIGNMENT(8)
+#else
+#define DWORD_ALIGNED
+#endif
 #endif
 
 /* Bitstream */

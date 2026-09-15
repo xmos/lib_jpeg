@@ -371,46 +371,6 @@ Constraints
 - Quality fixed at Q50 (ISO standard quantization tables)
 - 4:2:0 chroma subsampling only
 
-.. *************
-.. API Reference
-.. *************
-
-.. Types
-.. =====
-
-.. ``jpeg_encode_t``
-..     Encoder state structure. Must be declared with ``DWORD_ALIGNED`` attribute.
-
-.. ``enum Colorspace``
-..     Input colorspace: ``RGB``, ``BGR``, ``YCbCr``, ``YUV``, ``GRAY``, etc.
-
-.. Functions
-.. =========
-
-.. ``jpeg_encode_start()``
-..     Initialize encoder and write JPEG headers.
-
-.. ``jpeg_encode()``
-..     Encode image data.
-
-.. ``jpeg_encode_finish()``
-..     Finalize JPEG and return output size.
-
-.. Macros
-.. ======
-
-.. ``JPEG_OUTPUT_SIZE_SAFE(w, h, c)``
-..     Conservative buffer size estimate.
-
-.. ``JPEG_OUTPUT_SIZE_MAX(w, h, c)``
-..     Worst-case buffer size.
-
-.. ``DWORD_ALIGNED``
-..     8-byte alignment attribute for encoder state.
-
-.. ``WORD_ALIGNED``
-..     4-byte alignment attribute.
-
 *************
 API Reference
 *************

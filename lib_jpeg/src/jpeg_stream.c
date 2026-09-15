@@ -106,19 +106,19 @@ int bitsize(int16_t x)
     return 32 - clz(abs(x));
 }
 
-static inline size_t MAX(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
-static inline size_t MIN(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
+static inline size_t max(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
+static inline size_t min(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
 /** Push bytes from current_word into bitstream, handling 0xFF byte stuffing */
 void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int stream_wlen)
 {
     assert(s->numel <= N);
 
-    for (int j = MAX((word_bits / 8 - 1), 0); j >= 0; j--) {
+    for (int j = max((word_bits / 8 - 1), 0); j >= 0; j--) {
         uint8_t byte = (uint8_t)(word >> (j * 8));
 
         if (s->bit_idx <= stream_wlen - 8) {
-            s->bit_idx += MIN(word_bits, 8);
+            s->bit_idx += min(word_bits, 8);
             s->bitstream[s->numel] |= (uint32_t)(byte << (s->bit_idx - 8));
         } else {
             s->numel++;

@@ -46,3 +46,6 @@ doc/_build/pdf/*.pdf
 # Editor
 *.vscode
 examples/app_sram/trace.gtkw
+
+# Output
+**/test.jpg

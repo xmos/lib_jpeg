@@ -13,13 +13,13 @@ typedef struct {
     size_t output_stride;
 } jpeg_decode_session_t;
 
-static inline size_t MIN(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
+static inline size_t min(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
 JD_FPTRGROUP("tjpgd_input") static size_t jpeg_decode_input(JDEC* jd, uint8_t* buff, size_t nbyte)
 {
     jpeg_decode_session_t* session = (jpeg_decode_session_t*)jd->device;
     size_t remaining = session->jpeg_size - session->jpeg_pos;
-    size_t nread = MIN(nbyte, remaining);
+    size_t nread = min(nbyte, remaining);
 
     if (buff != NULL) {
         memcpy(buff, session->jpeg_data + session->jpeg_pos, nread);

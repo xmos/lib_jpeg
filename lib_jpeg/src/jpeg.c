@@ -13,8 +13,8 @@
 // Utilities
 // ============================================================================
 
-static inline size_t MAX(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
-static inline size_t MIN(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
+static inline size_t max(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
+static inline size_t min(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
 // ============================================================================
 // Zig-zag scan order for 8x8 blocks
@@ -371,7 +371,7 @@ static void flush_bitstream(jpeg_encode_t* enc, uint16_t restart)
     }
 
     // Reset stream
-    memset(s->bitstream, 0, MIN(N * 4, s->numel * 4 + 8));
+    memset(s->bitstream, 0, min(N * 4, s->numel * 4 + 8));
     s->bit_idx = 0;
     s->numel = 0;
 }
