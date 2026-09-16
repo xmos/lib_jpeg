@@ -98,7 +98,9 @@ pipeline {
                         stage("Unit test"){
                             steps{
                                 dir("${REPO_NAME}/tests") {
-                                    sh "xsim unit/bin/test_unit.xe"
+                                    withTools(params.TOOLS_VERSION_XS) {
+                                        sh "xsim unit/bin/test_unit.xe"
+                                    }
                                 }
                             }
 
@@ -129,7 +131,9 @@ pipeline {
                         stage("Unit test"){
                             steps{
                                 dir("${REPO_NAME}/tests") {
-                                    sh "xsim unit/bin/test_unit.xe"
+                                    withTools(params.TOOLS_VERSION_VX) {
+                                        sh "xsim unit/bin/test_unit.xe"
+                                    }
                                 }
                             }
 

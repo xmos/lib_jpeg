@@ -6,7 +6,14 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+
+#if defined(__xcore__) || defined(__riscv_xxcore)
 #include <xcore/hwtimer.h>
+#define GET_TIME_FUNC get_reference_time
+#else
+#include <time.h>
+#define GET_TIME_FUNC (unsigned)clock
+#endif
 
 #include "jpeg.h"
 #include "jpeg_stream.h"
@@ -25,7 +32,7 @@ TEST_GROUP_RUNNER(ycbcr)
 }
 
 #define NPX 64
-#define SIZE (NPX * 3) 
+#define SIZE (NPX * 3)
 
 
 // -----------------------------------------------------------
@@ -71,11 +78,11 @@ TEST(ycbcr, ref_vs_fw)
     static int8_t out_ref[SIZE] = { 0 };
     static int8_t out_fw[SIZE] = { 0 };
     rand_array(in_arr, SIZE);
-    unsigned t0 = get_reference_time();
+    unsigned t0 = GET_TIME_FUNC();
     streaming_rgb2ycbcr_ref(out_ref, in_arr, NPX);
-    unsigned t1 = get_reference_time();
+    unsigned t1 = GET_TIME_FUNC();
     streaming_rgb2ycbcr(out_fw, in_arr, NPX);
-    unsigned t2 = get_reference_time();
+    unsigned t2 = GET_TIME_FUNC();
     print_array(out_ref, SIZE);
     print_array(out_fw, SIZE);
     float mse = compute_mse(out_ref, out_fw, SIZE);
