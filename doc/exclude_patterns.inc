@@ -2,3 +2,5 @@
 
 **CHANGELOG*
 **LICENSE*
+**README*
+**third_party*

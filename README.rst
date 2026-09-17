@@ -1,16 +1,14 @@
-:orphan:
-
 ##########################################
 lib_jpeg: JPEG image encoding and decoding
 ##########################################
 
 :vendor: XMOS
 :version: 1.0.0
-:scope: Demonstration
+:scope: General use
 :description: JPEG image encoding and decoding
-:category: General purpose
+:category: Vision
 :keywords:
-:devices: xcore.ai
+:devices: xcore.ai, xcore-400
 
 *******
 Summary
