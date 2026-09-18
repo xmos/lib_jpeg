@@ -28,7 +28,7 @@
  *
  * @param w: Image Width
  * @param h: Image Height
- * @param c: Image Chains
+ * @param c: Image Chans
  *
  * @returns Estimated safe file size based on 4:1 compression ratio.
  */
@@ -42,7 +42,7 @@
  *
  * @param w: Image Width
  * @param h: Image Height
- * @param c: Image Chains
+ * @param c: Image Chans
  *
  * @returns Worst case file size.
  */

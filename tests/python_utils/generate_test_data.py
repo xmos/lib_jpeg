@@ -67,14 +67,14 @@ def generate_ddr_header(img, source_file, colorspace, width, height, chans):
             f.write("/* Image data is in YCbCr colorspace */\n")
         f.write("#pragma once\n\n")
 
-        f.write(f"#define DDR_IMG_WIDTH  {width}\n")
-        f.write(f"#define DDR_IMG_HEIGHT {height}\n")
-        f.write(f"#define DDR_IMG_CHANS  {chans}\n")
-        f.write(f"#define DDR_IMG_SIZE   (DDR_IMG_WIDTH * DDR_IMG_HEIGHT * DDR_IMG_CHANS)\n")
+        f.write(f"#define IMG_WIDTH  {width}\n")
+        f.write(f"#define IMG_HEIGHT {height}\n")
+        f.write(f"#define IMG_CHANS  {chans}\n")
+        f.write(f"#define IMG_SIZE   (IMG_WIDTH * IMG_HEIGHT * IMG_CHANS)\n")
         f.write(f"#define DATA_FORMAT    {colorspace.upper()}\n\n")
 
         f.write('__attribute__((section(".ExtMem_data")))\n')
-        f.write(f"char DDR[2 * DDR_IMG_SIZE + 256] = {{\n")
+        f.write(f"int8_t image_data[2 * DDR_IMG_SIZE + 256] = {{\n")
 
         for i, pixel in enumerate(raw):
             if colorspace == "ycbcr":

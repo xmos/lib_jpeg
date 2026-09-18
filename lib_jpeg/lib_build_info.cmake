@@ -21,3 +21,11 @@ set(LIB_COMPILER_FLAGS -Os
 set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS})
 
 XMOS_REGISTER_MODULE()
+
+foreach(target ${APP_BUILD_TARGETS})
+  if(APP_BUILD_ARCH STREQUAL "vx4b")
+    target_compile_options(${target} PRIVATE -ffunction-sections -fdata-sections)
+    target_link_options(${target} PRIVATE -Wl,--gc-sections)
+  endif()
+
+endforeach()
