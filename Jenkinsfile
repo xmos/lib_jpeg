@@ -105,12 +105,14 @@ pipeline {
                                     dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
                                             buildDir: "build_xs3",
+                                            toolsVersion: params.TOOLS_VERSION_XS,
                                             cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316",
                                         )
                                     }
                                     dir("${REPO_NAME}/examples/app_encode") {
                                         xcoreBuild(
                                             buildDir: "build_xs3",
+                                            toolsVersion: params.TOOLS_VERSION_XS,
                                             cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316 -DENABLE_DDR=true",
                                         )
                                     }
@@ -119,12 +121,15 @@ pipeline {
                         }
                         stage("Unit test"){
                             steps{
-                                dir("${REPO_NAME}/tests") {
-                                    xcoreBuild(
-                                        buildDir: "build_xs3",
-                                        cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316",
-                                    )
-                                    sh "xsim unit/bin/test_unit.xe"
+                                withTools(params.TOOLS_VERSION_XS) {
+                                    dir("${REPO_NAME}/tests") {
+                                        xcoreBuild(
+                                            buildDir: "build_xs3",
+                                            toolsVersion: params.TOOLS_VERSION_XS,
+                                            cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316",
+                                        )
+                                        sh "xsim unit/bin/test_unit.xe"
+                                    }
                                 }
                             }
                         }
@@ -148,7 +153,8 @@ pipeline {
                                 withTools(params.TOOLS_VERSION_VX) {
                                     dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
-                                            buildDir: "build_xs3",
+                                            buildDir: "build_vx4",
+                                            toolsVersion: params.TOOLS_VERSION_VX,
                                             cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU416",
                                         )
                                     }
@@ -157,10 +163,11 @@ pipeline {
                         }
                         stage("Unit test"){
                             steps{
-                                withTools(params.TOOLS_VERSION_VX) {
-                                    dir("${REPO_NAME}/tests") {
+                                dir("${REPO_NAME}/tests") {
+                                    withTools(params.TOOLS_VERSION_VX) {
                                         xcoreBuild(
                                             buildDir: "build_vx4",
+                                            toolsVersion: params.TOOLS_VERSION_VX,
                                             cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU416",
                                         )
                                         sh "xsim unit/bin/test_unit.xe"
@@ -172,11 +179,15 @@ pipeline {
                     post {cleanup {xcoreCleanSandbox()}}
                 }
                 stage("Docs and lib checks") {
-                    agent {
-                        label "documentation"
-                    }
-
+                    agent {label "documentation"}
                     stages {
+                        stage("Checkout") {
+                            steps {
+                                dir(REPO_NAME){
+                                    checkoutScmShallow()
+                                }
+                            }
+                        }
                         stage('Repo checks') {
                             steps {
                                 warnError("Repo checks failed")
