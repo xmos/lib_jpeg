@@ -4,56 +4,40 @@
 
 getApproval()
 
-def specifyFor(target, option, option_data = "") {
-    switch(option) {
-        case "tools":
-            switch(target) {
-                case "vx4":
-                    return params.TOOLS_VERSION_VX
-                    break
-                default:
-                    return params.TOOLS_VERSION_XS
-            }
-            break
+def configFor(target) {
+    def configs = [
+        native: [
+            tools:     params.TOOLS_VERSION_XS,
+            cmakeOpts: '-DBUILD_NATIVE=ON',
+            runBin:    { bin -> "./${bin}" },
+        ],
+        xs3: [
+            tools:     params.TOOLS_VERSION_XS,
+            cmakeOpts: '-DAPP_HW_TARGET=XK-EVK-XU316',
+            runBin:    { bin -> "xsim ${bin}.xe" },
+        ],
+        vx4: [
+            tools:     params.TOOLS_VERSION_VX,
+            cmakeOpts: '-DAPP_HW_TARGET=XK-EVK-XU416',
+            runBin:    { bin -> "xsim ${bin}.xe" },
+        ],
+    ]
 
-        case "cmakeOpts":
-            switch(target) {
-                    case "native":
-                        return "-DBUILD_NATIVE=ON"
-                        break
-                    case "vx4":
-                        return "-DAPP_HW_TARGET=XK-EVK-XU416"
-                        break
-                    default:
-                        return "-DAPP_HW_TARGET=XK-EVK-XU316"
-            }
-            break
-
-        case "runBin":
-            switch(target) {
-                    case "native":
-                        return "./${option_data}"
-                        break
-                    default:
-                        return "xsim ${option_data}.xe"
-            }
-            break
-        default:
-            return "ERROR:"
-    }
+    return configs[target]
 }
 
 def buildAndTest(target) {
     try {
+        conf = configFor(target)
         dir(env.REPO_NAME) {
             stage('Checkout') { checkoutScmShallow() }
 
             stage('Build Examples') {
                 dir("examples") {
                     xcoreBuild(
-                        buildDir: "build_${target}",
-                        toolsVersion: specifyFor(target, "tools"),
-                        cmakeOpts: specifyFor(target, "cmakeOpts"),
+                        buildDir:       "build_${target}",
+                        toolsVersion:   conf.tools,
+                        cmakeOpts:      conf.cmakeOpts,
                     )
                 }
             } // stage('Build Examples')
@@ -61,15 +45,12 @@ def buildAndTest(target) {
             stage('Tests') {
                 dir("tests") {
                     xcoreBuild(
-                        buildDir: "build_${target}",
-                        toolsVersion: specifyFor(target, "tools"),
-                        cmakeOpts: specifyFor(target, "cmakeOpts"),
+                        buildDir:       "build_${target}",
+                        toolsVersion:   conf.tools,
+                        cmakeOpts:      conf.cmakeOpts,
                     )
-                    withTools( specifyFor(target, "tools") ) {
-                        sh(
-                            script: specifyFor(target, "runBin", "unit/bin/test_unit"),
-                        )
-                    }
+                    // Run the test binary with conf.tools
+                    withTools( conf.tools ) { sh( script: conf.runBin("unit/bin/test_unit") ) }
                 }
             } // stage('Tests')
         }
@@ -108,6 +89,7 @@ pipeline {
     environment {
         REPO_NAME = "lib_jpeg"
     } // environment
+
     parameters {
         string(
             name: 'TOOLS_VERSION_XS',
@@ -134,11 +116,13 @@ pipeline {
             description: 'The level of test coverage to run'
         )
     } // parameters
+
     options {
         skipDefaultCheckout()
         timestamps()
         buildDiscarder(xmosDiscardBuildSettings(onlyArtifacts = false))
     } // options
+
     stages {
         stage("🏗️ Build and test") {
             steps {
