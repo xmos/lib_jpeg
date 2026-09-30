@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <xcore/hwtimer.h>
+// #include <xcore/hwtimer.h>
 
 #include "jpeg.h"
 
@@ -114,7 +114,7 @@ int main(void)
     memset(rgb_out, 0, sizeof(rgb_out));
     memset(decode_work, 0, sizeof(decode_work));
 
-    uint32_t t0 = get_reference_time();
+    // uint32_t t0 = get_reference_time();
     jpeg_decode_result_t result = jpeg_decode(
         jpeg_in,
         jpeg_size,
@@ -124,14 +124,14 @@ int main(void)
         sizeof(decode_work),
         JPEG_DECODE_SCALE,
         &info);
-    uint32_t t1 = get_reference_time();
+    // uint32_t t1 = get_reference_time();
 
     printf("Result = %d\n", result);
     printf("Input JPEG size = %lu\n", (unsigned long)jpeg_size);
     printf("Image = %u x %u\n", info.width, info.height);
     printf("Output = %u x %u x %u\n", info.output_width, info.output_height, info.channels);
     printf("Output bytes = %lu\n", (unsigned long)info.output_size);
-    printf("Elapsed = %lu ms\n", (unsigned long)((t1 - t0) / 100000));
+    // printf("Elapsed = %lu ms\n", (unsigned long)((t1 - t0) / 100000));
 
     if (result != JPEG_DECODE_OK) {
         return 1;
