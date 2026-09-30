@@ -46,15 +46,21 @@ pipeline {
     stages {
         stage("🏗️ Build and test") {
             parallel {
-                stage("Native tests") {
+                stage("Native") {
                     when {expression { !env.GH_LABEL_DOC_ONLY.toBoolean() }}
                     agent {label "linux && x86_64"}
-                    stages {
-                        stage("Setup") {
-                            steps {
-                                dir(REPO_NAME){
-                                    checkoutScmShallow()
-                                    dir("tests") {
+                    withTools(params.TOOLS_VERSION_XS) {
+                        stages {
+                            stage("Checkout") {
+                                steps {
+                                    dir(REPO_NAME){
+                                        checkoutScmShallow()
+                                    }
+                                }
+                            }
+                            stage("Build Examples") {
+                                steps {
+                                    dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
                                             buildDir: "build_native",
                                             cmakeOpts: "-DBUILD_NATIVE=ON"
@@ -62,83 +68,101 @@ pipeline {
                                     }
                                 }
                             }
-                        }
-                        stage("Unit test"){
-                            steps{
-                                dir("${REPO_NAME}/tests") {
-                                    sh "./unit/bin/test_unit"
+                            stage("Unit test"){
+                                steps{
+                                    dir("${REPO_NAME}/tests") {
+                                        xcoreBuild(
+                                            buildDir: "build_native",
+                                            cmakeOpts: "-DBUILD_NATIVE=ON"
+                                        )
+                                        sh "./unit/bin/test_unit"
+                                    }
                                 }
                             }
-
                         }
-
                     }
                     post {cleanup {xcoreCleanSandbox()}}
 
                 } // Native test
 
-                stage("XS3 test") {
+                stage("XS3") {
                     when {expression { !env.GH_LABEL_DOC_ONLY.toBoolean() }}
                     agent {label "linux && x86_64"}
                     stages {
-                        stage("Setup") {
-                            steps {
-                                dir(REPO_NAME){
-                                    checkoutScmShallow()
-                                    dir("tests") {
+                        withTools(params.TOOLS_VERSION_XS) {
+                            stage("Checkout") {
+                                steps {
+                                    dir(REPO_NAME){
+                                        checkoutScmShallow()
+                                    }
+                                }
+                            }
+                            stage("Build Examples"){
+                                steps {
+                                    dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
                                             buildDir: "build_xs3",
-                                            toolsVersion: params.TOOLS_VERSION_XS,
                                             cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316",
+                                        )
+                                    }
+                                    dir("${REPO_NAME}/examples/app_encode") {
+                                        xcoreBuild(
+                                            buildDir: "build_xs3",
+                                            cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316 -DENABLE_DDR=true",
                                         )
                                     }
                                 }
                             }
-                        }
-                        stage("Unit test"){
-                            steps{
-                                dir("${REPO_NAME}/tests") {
-                                    withTools(params.TOOLS_VERSION_XS) {
+                            stage("Unit test"){
+                                steps{
+                                    dir("${REPO_NAME}/tests") {
+                                        xcoreBuild(
+                                            buildDir: "build_xs3",
+                                            cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316",
+                                        )
                                         sh "xsim unit/bin/test_unit.xe"
                                     }
                                 }
                             }
-
                         }
-
                     }
                     post {cleanup {xcoreCleanSandbox()}}
                 }
 
-                stage("VX4 test") {
+                stage("VX4") {
                     when {expression { !env.GH_LABEL_DOC_ONLY.toBoolean() }}
                     agent {label "linux && x86_64"}
                     stages {
-                        stage("Setup") {
-                            steps {
-                                dir(REPO_NAME){
-                                    checkoutScmShallow()
-                                    dir("tests") {
+                        withTools(params.TOOLS_VERSION_VX) {
+                            stage("Checkout") {
+                                steps {
+                                    dir(REPO_NAME){
+                                        checkoutScmShallow()
+                                    }
+                                }
+                            }
+                            stage("Build Examples"){
+                                steps {
+                                    dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
-                                            buildDir: "build_vx4",
-                                            toolsVersion: params.TOOLS_VERSION_VX,
+                                            buildDir: "build_xs3",
                                             cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU416",
                                         )
                                     }
                                 }
                             }
-                        }
-                        stage("Unit test"){
-                            steps{
-                                dir("${REPO_NAME}/tests") {
-                                    withTools(params.TOOLS_VERSION_VX) {
+                            stage("Unit test"){
+                                steps{
+                                    dir("${REPO_NAME}/tests") {
+                                        xcoreBuild(
+                                            buildDir: "build_vx4",
+                                            cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU416",
+                                        )
                                         sh "xsim unit/bin/test_unit.xe"
                                     }
                                 }
                             }
-
                         }
-
                     }
                     post {cleanup {xcoreCleanSandbox()}}
                 }
@@ -148,16 +172,6 @@ pipeline {
                     }
 
                     stages {
-                        stage("Examples build") {
-                            steps {
-                                dir(REPO_NAME) {
-                                    checkoutScmShallow()
-                                    dir("examples") {
-                                        xcoreBuild(archiveBins: false)
-                                    }
-                                }
-                            }
-                        } // Examples build
                         stage('Repo checks') {
                             steps {
                                 warnError("Repo checks failed")
@@ -197,4 +211,3 @@ pipeline {
         } // Release
     } // stages
 } // pipeline
-

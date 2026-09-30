@@ -3,13 +3,13 @@
 /**
  * @file main.c
  * @brief JPEG encoder example for host (x86/x64) testing
- * 
+ *
  * Uses reference C implementations (no assembly).
  * Generate test data with: python python/generate_test_data_sram.py
  */
 
 #include <stdint.h>
-#include <stdio.h>          
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
 

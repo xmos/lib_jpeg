@@ -14,7 +14,8 @@
 
 #include "jpeg.h"
 
-#ifdef MEMORY_TYPE_DDR
+
+#ifdef ENABLE_DDR
 #include "image_data_DDR.h"
 #else
 #include "image_data_SRAM.h"
@@ -31,15 +32,17 @@
 #define DST_SIZE DST_SIZE_SAFE
 
 /* Output buffer */
-#ifdef MEMORY_TYPE_DDR
+#ifdef ENABLE_DDR
 __attribute__((section(".ExtMem_data")))
 extern int8_t image_data[];
 void* dst = (void*)&image_data[IMG_SIZE];
-
 #else
 static int8_t buf[DST_SIZE];
 void* dst = (void*)&buf[0];
+#endif
 
+#ifndef OUTPUT_FILE_NAME
+#define OUTPUT_FILE_NAME "out.jpg"
 #endif
 
 int main()
@@ -59,14 +62,14 @@ int main()
 
 
     // Write to file
-    FILE* f = fopen("output.jpg", "wb");
+    FILE* f = fopen(OUTPUT_FILE_NAME, "wb");
     fwrite(dst, 1, size, f);
     fclose(f);
 
 
     printf("\nImage Data:\n");
     printf("---------------------------------------\n");
-    printf("| %-16s | %16s |\n",         "Filename", "output.jpg");
+    printf("| %-16s | %16s |\n",         "Filename", OUTPUT_FILE_NAME);
     printf("| %-16s | %13i px |\n",      "Width", IMG_WIDTH);
     printf("| %-16s | %13i px |\n",      "Height", IMG_HEIGHT);
     printf("| %-16s | %12.2f KiB |\n",   "Input Size", (double)sizeof(image_data) / 1024);

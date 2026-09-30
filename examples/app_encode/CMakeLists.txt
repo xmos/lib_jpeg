@@ -8,15 +8,27 @@ set(APP_INCLUDES src)
 set(APP_DEPENDENT_MODULES   "lib_jpeg")
 
 # Compiler flags common to all build targets
-set(APP_COMPILER_FLAGS
-    -g
-    -Wall
-    -Os
-)
+# set(APP_COMPILER_FLAGS
+#     -g
+#     -Wall
+#     -Os
+# )
 
-# Flags Required for DDR example
-# -DMEMORY_TYPE_DDR
-# -mcmodel=large
+if(ENABLE_DDR)
+    set(APP_COMPILER_FLAGS
+        -g
+        -Wall
+        -Os
+        -DENABLE_DDR
+        -mcmodel=large
+    )
+else()
+    set(APP_COMPILER_FLAGS
+        -g
+        -Wall
+        -Os
+    )
+endif()
 
 # Target configuration
 if(NOT DEFINED APP_HW_TARGET)
