@@ -49,17 +49,18 @@ pipeline {
                 stage("Native") {
                     when {expression { !env.GH_LABEL_DOC_ONLY.toBoolean() }}
                     agent {label "linux && x86_64"}
-                    withTools(params.TOOLS_VERSION_XS) {
-                        stages {
-                            stage("Checkout") {
-                                steps {
-                                    dir(REPO_NAME){
-                                        checkoutScmShallow()
-                                    }
+                    stages {
+                        stage("Checkout") {
+
+                            steps {
+                                dir(REPO_NAME){
+                                    checkoutScmShallow()
                                 }
                             }
-                            stage("Build Examples") {
-                                steps {
+                        }
+                        stage("Build Examples") {
+                            steps {
+                                withTools(params.TOOLS_VERSION_XS) {
                                     dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
                                             buildDir: "build_native",
@@ -68,8 +69,10 @@ pipeline {
                                     }
                                 }
                             }
-                            stage("Unit test"){
-                                steps{
+                        }
+                        stage("Unit test"){
+                            steps{
+                                withTools(params.TOOLS_VERSION_XS) {
                                     dir("${REPO_NAME}/tests") {
                                         xcoreBuild(
                                             buildDir: "build_native",
@@ -89,16 +92,16 @@ pipeline {
                     when {expression { !env.GH_LABEL_DOC_ONLY.toBoolean() }}
                     agent {label "linux && x86_64"}
                     stages {
-                        withTools(params.TOOLS_VERSION_XS) {
-                            stage("Checkout") {
-                                steps {
-                                    dir(REPO_NAME){
-                                        checkoutScmShallow()
-                                    }
+                        stage("Checkout") {
+                            steps {
+                                dir(REPO_NAME){
+                                    checkoutScmShallow()
                                 }
                             }
-                            stage("Build Examples"){
-                                steps {
+                        }
+                        stage("Build Examples"){
+                            steps {
+                                withTools(params.TOOLS_VERSION_XS) {
                                     dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
                                             buildDir: "build_xs3",
@@ -113,15 +116,15 @@ pipeline {
                                     }
                                 }
                             }
-                            stage("Unit test"){
-                                steps{
-                                    dir("${REPO_NAME}/tests") {
-                                        xcoreBuild(
-                                            buildDir: "build_xs3",
-                                            cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316",
-                                        )
-                                        sh "xsim unit/bin/test_unit.xe"
-                                    }
+                        }
+                        stage("Unit test"){
+                            steps{
+                                dir("${REPO_NAME}/tests") {
+                                    xcoreBuild(
+                                        buildDir: "build_xs3",
+                                        cmakeOpts: "-DAPP_HW_TARGET=XK-EVK-XU316",
+                                    )
+                                    sh "xsim unit/bin/test_unit.xe"
                                 }
                             }
                         }
@@ -133,16 +136,16 @@ pipeline {
                     when {expression { !env.GH_LABEL_DOC_ONLY.toBoolean() }}
                     agent {label "linux && x86_64"}
                     stages {
-                        withTools(params.TOOLS_VERSION_VX) {
-                            stage("Checkout") {
-                                steps {
-                                    dir(REPO_NAME){
-                                        checkoutScmShallow()
-                                    }
+                        stage("Checkout") {
+                            steps {
+                                dir(REPO_NAME){
+                                    checkoutScmShallow()
                                 }
                             }
-                            stage("Build Examples"){
-                                steps {
+                        }
+                        stage("Build Examples"){
+                            steps {
+                                withTools(params.TOOLS_VERSION_VX) {
                                     dir("${REPO_NAME}/examples") {
                                         xcoreBuild(
                                             buildDir: "build_xs3",
@@ -151,8 +154,10 @@ pipeline {
                                     }
                                 }
                             }
-                            stage("Unit test"){
-                                steps{
+                        }
+                        stage("Unit test"){
+                            steps{
+                                withTools(params.TOOLS_VERSION_VX) {
                                     dir("${REPO_NAME}/tests") {
                                         xcoreBuild(
                                             buildDir: "build_vx4",
