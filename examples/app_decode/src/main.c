@@ -12,7 +12,7 @@
 
 #include "jpeg.h"
 
-#define CLOCKS_PER_MILLISEC (double)(CLOCKS_PER_SEC / 1000)
+#define TICKS_TO_MS(x) ((float)(x * 1000) / CLOCKS_PER_SEC)
 
 #define JPEG_INPUT_FILE       "xmos-sw-ip.jpg"
 #define BMP_OUTPUT_FILE       "decoded.bmp"
@@ -133,7 +133,7 @@ int main(void)
     printf("Image = %u x %u\n", info.width, info.height);
     printf("Output = %u x %u x %u\n", info.output_width, info.output_height, info.channels);
     printf("Output bytes = %lu\n", (unsigned long)info.output_size);
-    printf("Elapsed = %.2f ms\n", (double)(t1 - t0) / CLOCKS_PER_MILLISEC);
+    printf("Elapsed = %.4f ms\n", TICKS_TO_MS(t1 - t0));
 
     if (result != JPEG_DECODE_OK) {
         return 1;
