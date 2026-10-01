@@ -67,6 +67,8 @@ def generate_ddr_header(img, source_file, colorspace, width, height, chans):
             f.write("/* Image data is in YCbCr colorspace */\n")
         f.write("#pragma once\n\n")
 
+        f.write("#include <stdint.h>\n\n")
+
         f.write(f"#define IMG_WIDTH  {width}\n")
         f.write(f"#define IMG_HEIGHT {height}\n")
         f.write(f"#define IMG_CHANS  {chans}\n")
@@ -74,7 +76,7 @@ def generate_ddr_header(img, source_file, colorspace, width, height, chans):
         f.write(f"#define DATA_FORMAT    {colorspace.upper()}\n\n")
 
         f.write('__attribute__((section(".ExtMem_data")))\n')
-        f.write(f"int8_t image_data[2 * DDR_IMG_SIZE + 256] = {{\n")
+        f.write(f"int8_t image_data[IMG_SIZE + 256] = {{\n")
 
         for i, pixel in enumerate(raw):
             if colorspace == "ycbcr":
@@ -98,6 +100,8 @@ def generate_sram_header(img, source_file, colorspace, width, height, chans):
         if colorspace == "ycbcr":
             f.write("/* Image data is in YCbCr colorspace */\n")
         f.write("#pragma once\n\n")
+
+        f.write("#include <stdint.h>\n\n")
 
         f.write(f"#define IMG_WIDTH  {width}\n")
         f.write(f"#define IMG_HEIGHT {height}\n")
