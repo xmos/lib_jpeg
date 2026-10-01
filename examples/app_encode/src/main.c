@@ -17,8 +17,11 @@
 
 #ifdef ENABLE_DDR
 #include "image_data_DDR.h"
+#define BUFF_LOCATION __attribute__((section(".ExtMem_data")))
 #else
 #include "image_data_SRAM.h"
+#define ENABLE_DDR 0
+#define BUFF_LOCATION
 #endif
 
 
@@ -32,14 +35,8 @@
 #define DST_SIZE DST_SIZE_SAFE
 
 /* Output buffer */
-#ifdef ENABLE_DDR
-__attribute__((section(".ExtMem_data")))
-extern int8_t image_data[];
-void* dst = (void*)&image_data[IMG_SIZE];
-#else
-static int8_t buf[DST_SIZE];
-void* dst = (void*)&buf[0];
-#endif
+BUFF_LOCATION static int8_t buf[DST_SIZE];
+void* dst = (void*)buf;
 
 #ifndef OUTPUT_FILE_NAME
 #define OUTPUT_FILE_NAME "out.jpg"
@@ -47,8 +44,8 @@ void* dst = (void*)&buf[0];
 
 int main()
 {
-    printf("\nJPEG Encode Example - %s\n", MEMORY_TYPE);
-    printf("==========================\n");
+    printf("\nJPEG Encode Example - DDR %s\n", ENABLE_DDR ? "ENABLED" : "DISABLED");
+    printf("==================================\n");
 
     /* Input Image Data */
     int8_t* src = (int8_t*)image_data;
