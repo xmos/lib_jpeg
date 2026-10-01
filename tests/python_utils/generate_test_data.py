@@ -156,13 +156,13 @@ def main():
 
     if args.target == "ddr":
         example_folder = lib_jpeg / "examples" / "app_xs3_encode_ddr"
-        header_name = "DDR_image_data.h"
+        header_name = "image_data_DDR.h"
     elif args.target == "x86":
         example_folder = lib_jpeg / "examples" / "app_x86_encode"
         header_name = "image_data.h"
     else:  # sram
         example_folder = lib_jpeg / "examples" / "app_encode_sram"
-        header_name = "SRAM_image_data.h"
+        header_name = "image_data_SRAM.h"
 
     # Find input image
     if args.input:

@@ -13,7 +13,7 @@
 #include <string.h>
 #include <time.h>
 
-#include "SRAM_image_data.h"
+#include "image_data_SRAM.h"
 #include "jpeg.h"
 
 extern int8_t image_data[IMG_SIZE];
