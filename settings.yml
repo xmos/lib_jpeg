@@ -2,7 +2,7 @@
 ---
 lib_name: lib_jpeg
 project: '{{lib_name}}'
-title: '{{lib_name}}: JPEG Encoder Library'
+title: '{{lib_name}}: JPEG image encoding and decoding'
 version: 1.0.0
 
 documentation:

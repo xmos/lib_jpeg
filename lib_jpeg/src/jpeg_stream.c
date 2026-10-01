@@ -1,3 +1,5 @@
+// Copyright 2025-2026 XMOS LIMITED.
+// This Software is subject to the terms of the XMOS Public Licence: Version 1.
 #include <string.h>
 #include <assert.h>
 #include <stdlib.h>
@@ -62,7 +64,7 @@ void block_quant_int16_mul(int16_t out[8][8], const int16_t in[8][8], const int3
 
 void block_zigzag(int16_t* out, const int16_t in[8][8], const uint8_t* Z)
 {
-    for (int i = 0; i < 64; i++) 
+    for (int i = 0; i < 64; i++)
     {
         out[i] = in[Z[i] >> 3][Z[i] & 7];
     }
@@ -104,23 +106,26 @@ int bitsize(int16_t x)
     return 32 - clz(abs(x));
 }
 
+static inline size_t max(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
+static inline size_t min(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
+
 /** Push bytes from current_word into bitstream, handling 0xFF byte stuffing */
 void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int stream_wlen)
 {
     assert(s->numel <= N);
-    
-    for (int j = MAX((word_bits / 8 - 1), 0); j >= 0; j--) {
+
+    for (int j = max((word_bits / 8 - 1), 0); j >= 0; j--) {
         uint8_t byte = (uint8_t)(word >> (j * 8));
-        
+
         if (s->bit_idx <= stream_wlen - 8) {
-            s->bit_idx += MIN(word_bits, 8);
+            s->bit_idx += min(word_bits, 8);
             s->bitstream[s->numel] |= (uint32_t)(byte << (s->bit_idx - 8));
         } else {
             s->numel++;
             s->bit_idx = 8;
             s->bitstream[s->numel] |= (uint32_t)(byte << (s->bit_idx - 8));
         }
-        
+
         // 0xFF byte stuffing: skip 8 bits (the 0x00 that follows)
         if (byte == 0xFF) {
             if (s->bit_idx <= stream_wlen - 8) {
@@ -142,23 +147,23 @@ void add_element(jpeg_encode_stream_t* s,
 {
     const int word_wlen = 32;
     const int stream_wlen = 32;
-    
+
     // Get Huffman code from tables
     int code_len = isDC ? dc_size[table_idx] : ac_size[table_idx];
     uint16_t code = isDC ? dc_code[table_idx] : ac_code[table_idx];
-    
+
     // Amplitude encoding
     int amp_len = bitsize(amplitude);
-    uint16_t amp_val = (amplitude < 0) 
-        ? flip_bits(-amplitude, amp_len) & ((1 << amp_len) - 1) 
+    uint16_t amp_val = (amplitude < 0)
+        ? flip_bits(-amplitude, amp_len) & ((1 << amp_len) - 1)
         : amplitude;
-    
+
     // Combine Huffman code and amplitude
     int combined_len = code_len + amp_len;
     uint32_t combined = (code << amp_len) | amp_val;
-    
+
     int shift = word_wlen - combined_len - (*word_bits);
-    
+
     if (shift >= 0) {
         *word = combined | ((*word) << combined_len);
         *word_bits += combined_len;
@@ -166,9 +171,9 @@ void add_element(jpeg_encode_stream_t* s,
         // Word is full - flush to bitstream
         *word = (combined >> -shift) | ((*word) << (word_wlen - *word_bits));
         *word_bits = word_wlen;
-        
+
         update_bitstream(s, *word, *word_bits, stream_wlen);
-        
+
         *word = ((1 << -shift) - 1) & combined;
         *word_bits = -shift;
     }
@@ -185,7 +190,7 @@ void block_enc(jpeg_encode_stream_t* s,
     int16_t diffDC = coeffs[0] - *prevDC;
     *prevDC = coeffs[0];
     add_element(s, word, word_bits, diffDC, bitsize(diffDC), 1, dc_code, dc_size, ac_code, ac_size);
-    
+
     // AC coefficients (run-length encoded)
     int zeros = 0;
     for (int i = 1; i <= 63; i++) {
@@ -200,12 +205,12 @@ void block_enc(jpeg_encode_stream_t* s,
             int nbits = bitsize(coeffs[i]);
             int zrl_sets = zeros / 16;
             assert(zrl_sets <= 3);
-            
+
             // Emit ZRL (16-zero run) symbols
             for (int j = 0; j < zrl_sets; j++) {
                 add_element(s, word, word_bits, 0, 161, 0, dc_code, dc_size, ac_code, ac_size);
             }
-            
+
             // Emit (run, value) pair
             int table_idx = (zeros - zrl_sets * 16) * 10 + nbits;
             add_element(s, word, word_bits, coeffs[i], table_idx, 0, dc_code, dc_size, ac_code, ac_size);
@@ -225,7 +230,7 @@ static void process_block(
     WORD_ALIGNED int16_t dct[8][8];
     WORD_ALIGNED int16_t quant[8][8];
     WORD_ALIGNED int16_t zigzag[64];
-    
+
     dct8x8_forward_16bit(&dct[0][0], &data_unit[0][0]);
     block_quant_int16_mul(quant, dct, Q_mul, Q_rshift);
     block_zigzag(zigzag, quant, zigzag_table);
@@ -239,9 +244,9 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
 {
     WORD_ALIGNED int8_t img_YCbCr[IN_ROWS * IN_COLS * IN_CHANS];
     WORD_ALIGNED int8_t Y1[8][8], Y2[8][8], Y3[8][8], Y4[8][8], Cb[8][8], Cr[8][8];
-    
+
     assert(IN_CHANS == 3);
-    
+
     // Color space conversion
     if (in_cspace == RGB) {
         for (int row = 0; row < IN_ROWS; row++) {
@@ -255,7 +260,7 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
             memcpy(&img_YCbCr[row * IN_COLS * IN_CHANS], &inBuf[row * row_stride], IN_COLS * IN_CHANS);
         }
     }
-    
+
     // Process each 16x16 MCU: 4 Y blocks + 1 Cb + 1 Cr
     for (int col = 0; col < IN_COLS; col += 16) {
         // Extract 4 luminance blocks (2x2 pattern)
@@ -263,10 +268,10 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
         Y_crop(Y2, img_YCbCr, 0, col + 8);
         Y_crop(Y3, img_YCbCr, 8, col);
         Y_crop(Y4, img_YCbCr, 8, col + 8);
-        
+
         // Extract chroma (4:2:0 downsampled)
         chroma_downsample_420(Cr, Cb, img_YCbCr, col);
-        
+
         // Encode Y1, Y2, Y3, Y4 (luminance)
         process_block(s, word, word_bits, prevDC_Y, Y1, QL50_mul, QL50_rshift,
             luminance_dc_code_table, luminance_dc_size_table, luminance_ac_code_table, luminance_ac_size_table);
@@ -276,7 +281,7 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
             luminance_dc_code_table, luminance_dc_size_table, luminance_ac_code_table, luminance_ac_size_table);
         process_block(s, word, word_bits, prevDC_Y, Y4, QL50_mul, QL50_rshift,
             luminance_dc_code_table, luminance_dc_size_table, luminance_ac_code_table, luminance_ac_size_table);
-        
+
         // Encode Cb, Cr (chrominance)
         process_block(s, word, word_bits, prevDC_Cb, Cb, QC50_mul, QC50_rshift,
             chrominance_dc_code_table, chrominance_dc_size_table, chrominance_ac_code_table, chrominance_ac_size_table);
@@ -294,7 +299,7 @@ void jpeg_encode_stream_flush_padding(jpeg_encode_stream_t* s, uint32_t* word, i
         *word = ((1 << pad) - 1) | (*word << pad);
         *word_bits += pad;
     }
-    
+
     // Flush remaining bytes
     if (*word_bits != 0) {
         if (s->bit_idx == 32) {
@@ -303,7 +308,7 @@ void jpeg_encode_stream_flush_padding(jpeg_encode_stream_t* s, uint32_t* word, i
         }
         update_bitstream(s, *word, *word_bits, 32);
     }
-    
+
     *word = 0;
     *word_bits = 0;
 }

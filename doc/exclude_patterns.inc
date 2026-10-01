@@ -2,3 +2,4 @@
 
 **CHANGELOG*
 **LICENSE*
+**third_party*

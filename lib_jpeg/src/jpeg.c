@@ -1,3 +1,5 @@
+// Copyright 2025-2026 XMOS LIMITED.
+// This Software is subject to the terms of the XMOS Public Licence: Version 1.
 /**
  * @file jpeg.c
  * @brief JPEG encoder constants and tables (ISO/IEC 10918-1)
@@ -6,6 +8,13 @@
 #include "jpeg_stream.h"
 #include <string.h>
 #include <assert.h>
+
+// ============================================================================
+// Utilities
+// ============================================================================
+
+static inline size_t max(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
+static inline size_t min(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
 // ============================================================================
 // Zig-zag scan order for 8x8 blocks
@@ -342,36 +351,36 @@ void jpeg_encode_write_footer(void** imageFile)
 static void flush_bitstream(jpeg_encode_t* enc, uint16_t restart)
 {
     jpeg_encode_stream_t* s = &enc->stream;
-    
+
     // Write full words
     if (s->numel > 0) {
         mem_write(&s->bitstream[0], s->numel * 4, &enc->dst);
     }
-    
+
     // Write remaining bytes from last word
     for (int i = 0; i < (s->bit_idx / 8); i++) {
         uint8_t byte = (s->bitstream[s->numel] >> (i * 8)) & 0xFF;
         mem_write(&byte, 1, &enc->dst);
     }
-    
+
     // Write restart marker if provided
     if (restart != 0) {
         uint16_t rst = restart;
         changeEndianness16(&rst);
         mem_write(&rst, 2, &enc->dst);
     }
-    
+
     // Reset stream
-    memset(s->bitstream, 0, MIN(N * 4, s->numel * 4 + 8));
+    memset(s->bitstream, 0, min(N * 4, s->numel * 4 + 8));
     s->bit_idx = 0;
     s->numel = 0;
 }
 
 void jpeg_encode_start(
-    jpeg_encode_t* enc, 
-    void* dst, 
-    uint16_t rows, 
-    uint16_t cols, 
+    jpeg_encode_t* enc,
+    void* dst,
+    uint16_t rows,
+    uint16_t cols,
     uint16_t channels,
     Colorspace colorspace)
 {
@@ -382,7 +391,7 @@ void jpeg_encode_start(
     assert((cols % 16) == 0 && "Image width must be a multiple of 16");
     assert(channels == 3 && "Only 3-channel images supported");
     assert((colorspace == RGB || colorspace == YCbCr) && "Unsupported colorspace");
-    
+
     // Store parameters
     enc->dst = dst;
     enc->dst_start = dst;
@@ -390,19 +399,19 @@ void jpeg_encode_start(
     enc->cols = cols;
     enc->row_stride = cols * channels;
     enc->colorspace = colorspace;
-    
+
     // Reset encoding state
     enc->word = 0;
     enc->word_bits = 0;
     enc->prevDC_Y = 0;
     enc->prevDC_Cb = 0;
     enc->prevDC_Cr = 0;
-    
+
     // Reset bitstream
     memset(&enc->stream.bitstream, 0, N * 4);
     enc->stream.bit_idx = 0;
     enc->stream.numel = 0;
-    
+
     // Write JPEG header
     jpeg_encode_write_header(&enc->dst, rows, cols, IN_CHANS);
 }
@@ -412,7 +421,7 @@ void jpeg_encode(jpeg_encode_t* enc, const void* src)
     const int8_t* img = (const int8_t*)src;
     Colorspace cspace = enc->colorspace;
     uint8_t restart_idx = 0;
-    
+
     // Process image in 16-row chunks
     for (int row = 0; row < enc->rows; row += IN_ROWS) {
         for (int col = 0; col < enc->cols; col += IN_COLS) {
@@ -422,21 +431,21 @@ void jpeg_encode(jpeg_encode_t* enc, const void* src)
                 &enc->prevDC_Y, &enc->prevDC_Cb, &enc->prevDC_Cr,
                 img + (row * enc->row_stride + col * IN_CHANS),
                 enc->row_stride, cspace);
-            
+
             // Flush bitstream
             jpeg_encode_stream_flush_padding(&enc->stream,
                 &enc->word, &enc->word_bits);
-            
+
             // Determine restart marker (0 for last block)
             int is_last = (row == enc->rows - IN_ROWS) && (col == enc->cols - IN_COLS);
             uint16_t restart = is_last ? 0 : (0xFFD0 | (restart_idx++ % 8));
-            
+
             if (!is_last) {
                 enc->prevDC_Y = 0;
                 enc->prevDC_Cb = 0;
                 enc->prevDC_Cr = 0;
             }
-            
+
             flush_bitstream(enc, restart);
         }
     }
