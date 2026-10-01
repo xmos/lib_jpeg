@@ -11,6 +11,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "jpeg.h"
 
@@ -21,6 +22,7 @@
 #include "image_data_SRAM.h"
 #endif
 
+#define CLOCKS_PER_MILLISEC (double)(CLOCKS_PER_SEC / 1000)
 
 // ============================================================================
 // Memory Layout
@@ -56,9 +58,13 @@ int main()
     jpeg_encode_t enc DWORD_ALIGNED;
     memset(&enc, 0, sizeof(enc));
 
+    clock_t t0 = clock();
+
     jpeg_encode_start(&enc, dst, IMG_HEIGHT, IMG_WIDTH, IMG_CHANS, DATA_FORMAT);
     jpeg_encode(&enc, src);
     size_t size = jpeg_encode_finish(&enc);
+
+    clock_t t1 = clock();
 
 
     // Write to file
@@ -75,6 +81,7 @@ int main()
     printf("| %-16s | %12.2f KiB |\n",   "Input Size", (double)sizeof(image_data) / 1024);
     printf("| %-16s | %12.2f KiB |\n",   "Output Buffer",(double)DST_SIZE / 1024);
     printf("| %-16s | %12.2f KiB |\n",   "Output Filesize", (double)size / 1024);
+    printf("| %-16s | %13.2f ms |\n",    "Time Taken", (double)(t1 - t0) / CLOCKS_PER_MILLISEC);
     printf("---------------------------------------\n");
     return 0;
 }

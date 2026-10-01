@@ -8,10 +8,11 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
-// #include <xcore/hwtimer.h>
+#include <time.h>
 
 #include "jpeg.h"
+
+#define CLOCKS_PER_MILLISEC (double)(CLOCKS_PER_SEC / 1000)
 
 #define JPEG_INPUT_FILE       "xmos-sw-ip.jpg"
 #define BMP_OUTPUT_FILE       "decoded.bmp"
@@ -102,7 +103,8 @@ static size_t read_file(const char* filename, uint8_t* dst, size_t dst_size)
 
 int main(void)
 {
-    printf("JPEG Decoder Example (File Input)\n");
+    printf("JPEG Decode Example (File Input)\n");
+    printf("================================\n");
 
     size_t jpeg_size = read_file(JPEG_INPUT_FILE, jpeg_in, sizeof(jpeg_in));
     if (jpeg_size == 0) {
@@ -114,7 +116,7 @@ int main(void)
     memset(rgb_out, 0, sizeof(rgb_out));
     memset(decode_work, 0, sizeof(decode_work));
 
-    // uint32_t t0 = get_reference_time();
+    clock_t t0 = clock();
     jpeg_decode_result_t result = jpeg_decode(
         jpeg_in,
         jpeg_size,
@@ -124,14 +126,14 @@ int main(void)
         sizeof(decode_work),
         JPEG_DECODE_SCALE,
         &info);
-    // uint32_t t1 = get_reference_time();
+    clock_t t1 = clock();
 
     printf("Result = %d\n", result);
     printf("Input JPEG size = %lu\n", (unsigned long)jpeg_size);
     printf("Image = %u x %u\n", info.width, info.height);
     printf("Output = %u x %u x %u\n", info.output_width, info.output_height, info.channels);
     printf("Output bytes = %lu\n", (unsigned long)info.output_size);
-    // printf("Elapsed = %lu ms\n", (unsigned long)((t1 - t0) / 100000));
+    printf("Elapsed = %.2f ms\n", (double)(t1 - t0) / CLOCKS_PER_MILLISEC);
 
     if (result != JPEG_DECODE_OK) {
         return 1;
