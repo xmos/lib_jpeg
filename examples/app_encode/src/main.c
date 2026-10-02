@@ -11,6 +11,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "jpeg.h"
 
@@ -24,6 +25,7 @@
 #define BUFF_LOCATION
 #endif
 
+#define TICKS_TO_MS(x) ((float)(x * 1000) / CLOCKS_PER_SEC)
 
 // ============================================================================
 // Memory Layout
@@ -53,9 +55,13 @@ int main()
     jpeg_encode_t enc DWORD_ALIGNED;
     memset(&enc, 0, sizeof(enc));
 
+    clock_t t0 = clock();
+
     jpeg_encode_start(&enc, dst, IMG_HEIGHT, IMG_WIDTH, IMG_CHANS, DATA_FORMAT);
     jpeg_encode(&enc, src);
     size_t size = jpeg_encode_finish(&enc);
+
+    clock_t t1 = clock();
 
 
     // Write to file
@@ -69,9 +75,10 @@ int main()
     printf("| %-16s | %16s |\n",         "Filename", OUTPUT_FILE_NAME);
     printf("| %-16s | %13i px |\n",      "Width", IMG_WIDTH);
     printf("| %-16s | %13i px |\n",      "Height", IMG_HEIGHT);
-    printf("| %-16s | %12.2f KiB |\n",   "Input Size", (double)sizeof(image_data) / 1024);
-    printf("| %-16s | %12.2f KiB |\n",   "Output Buffer",(double)DST_SIZE / 1024);
-    printf("| %-16s | %12.2f KiB |\n",   "Output Filesize", (double)size / 1024);
+    printf("| %-16s | %12.2f KiB |\n",   "Input Size", (float)sizeof(image_data) / 1024);
+    printf("| %-16s | %12.2f KiB |\n",   "Output Buffer", (float)DST_SIZE / 1024);
+    printf("| %-16s | %12.2f KiB |\n",   "Output Filesize", (float)size / 1024);
+    printf("| %-16s | %11.4f ms |\n",    "Time Taken", TICKS_TO_MS(t1 - t0));
     printf("---------------------------------------\n");
     return 0;
 }
