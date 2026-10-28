@@ -6,7 +6,7 @@
 #include "dct8x8.h"
 
 /**
- * @file dct8x8_forward_ref.c
+ * @file dct.c
  * @brief Reference C implementation of 8x8 forward DCT using row-column decomposition.
  *
  * WARNING: Stage B uses int32 accumulator which has ~2x headroom for real images.
@@ -20,6 +20,29 @@
  * 4. Add runtime overflow detection in debug builds
  * 5. Accept ~2x margin as sufficient for real-world JPEG images
  */
+
+
+
+/* ref */
+void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x);
+
+/* xcore */
+#if defined(__XS3A__)
+    static inline void dct8x8_forward_16bit_xs3(int16_t* y, int8_t* x);
+#elif defined(__VX4B__)
+    static inline void dct8x8_forward_16bit_vx4(int16_t* y, int8_t* x);
+#endif
+
+void dct8x8_forward_16bit(int16_t* y, int8_t* x)
+{
+    #if defined(__XS3A__)
+        dct8x8_forward_16bit_xs3(y, x);
+    #elif defined(__VX4B__)
+        dct8x8_forward_16bit_vx4(y, x);
+    #else // referance
+        dct8x8_forward_16bit_ref(y, x);
+    #endif
+}
 
 static
 void dct8x8_vlmaccr(
@@ -37,11 +60,11 @@ void dct8x8_vlmaccr(
     *out = (int16_t)acc;
 }
 
-static 
+static
 void dct8x8_stage_ref(
-    int16_t* out, 
-    const int16_t* in, 
-    const int16_t matrix[8][16], 
+    int16_t* out,
+    const int16_t* in,
+    const int16_t matrix[8][16],
     int16_t shift)
 {
     for (int row = 0; row < 8; row++) {
@@ -56,7 +79,7 @@ void dct8x8_stage_ref(
     }
 }
 
-static 
+static
 void convert_int8_to_int16(int16_t* dst, const int8_t* src)
 {
     for (int i = 0; i < 64; i++) {

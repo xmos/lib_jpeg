@@ -11,9 +11,8 @@ extern int dct8x8_stageA(
 extern int dct8x8_stageB_16bit(
     int16_t* y, const int16_t* x, const int16_t matrix[8][16]
 );
-extern void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x);
 
-void dct8x8_forward_16bit(int16_t* y, int8_t* x)
+void dct8x8_forward_16bit_xs3(int16_t* y, int8_t* x)
 {
     // Assembly implementation (comment out ref above to use)
     int16_t buff[8][8];
