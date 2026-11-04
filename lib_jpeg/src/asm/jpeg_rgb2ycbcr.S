@@ -1,6 +1,6 @@
 // Copyright 2022-2026 XMOS LIMITED.
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
-    
+
 #if defined(__XS3A__)
 
 .text
@@ -8,14 +8,14 @@
 
 /*
   extern "C"
-  void streaming_rgb2ycbcr(
-      int8_t *outBuf,
-      const int8_t *inBuf,
-      const int in_cols);
+  void jpeg_rgb2ycbcr_xs3(
+      int8_t *out,
+      const int8_t *in,
+      const int cols);
 
 */
 
-#define FUNC_NAME     streaming_rgb2ycbcr
+#define FUNC_NAME     jpeg_rgb2ycbcr_xs3
 #define NSTACKWORDS   16
 
 #define TMP_VEC_A     NSTACKWORDS-10
@@ -46,11 +46,11 @@
 #define CrB    -2654
 
 .L_matrix:
-.short  CrR,   0,   0, CrR,   0,   0, CrR,   0,   0, CrR,   0,   0 
-.short  CbR, CrG,   0, CbR, CrG,   0, CbR, CrG,   0, CbR, CrG,   0 
-.short  Y_R, CbG, CrB, Y_R, CbG, CrB, Y_R, CbG, CrB, Y_R, CbG, CrB 
-.short    0, Y_G, CbB,   0, Y_G, CbB,   0, Y_G, CbB,   0, Y_G, CbB 
-.short    0,   0, Y_B,   0,   0, Y_B,   0,   0, Y_B,   0,   0, Y_B 
+.short  CrR,   0,   0, CrR,   0,   0, CrR,   0,   0, CrR,   0,   0
+.short  CbR, CrG,   0, CbR, CrG,   0, CbR, CrG,   0, CbR, CrG,   0
+.short  Y_R, CbG, CrB, Y_R, CbG, CrB, Y_R, CbG, CrB, Y_R, CbG, CrB
+.short    0, Y_G, CbB,   0, Y_G, CbB,   0, Y_G, CbB,   0, Y_G, CbB
+.short    0,   0, Y_B,   0,   0, Y_B,   0,   0, Y_B,   0,   0, Y_B
 
 
 
@@ -111,13 +111,13 @@ FUNC_NAME:
   { add out_buff, out_buff, r11 ; bt cols, .L_loop_top        }
 
   .L_loop_bot:
-  
+
 .done:
   ldd r6, r7, sp[1]
   ldd r4, r5, sp[0]
   retsp NSTACKWORDS
-    
-	
+
+
 	// RETURN_REG_HOLDER
 	.cc_bottom FUNC_NAME.function
 	.set	FUNC_NAME.nstackwords,NSTACKWORDS;     .globl	FUNC_NAME.nstackwords

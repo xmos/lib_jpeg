@@ -3,10 +3,10 @@
 #include <stdint.h>
 
 #include "jpeg.h"
-#include "dct8x8.h"
+#include "_utils.h"
 
 /**
- * @file dct.c
+ * @file dct8x8.c
  * @brief Reference C implementation of 8x8 forward DCT using row-column decomposition.
  *
  * WARNING: Stage B uses int32 accumulator which has ~2x headroom for real images.
@@ -21,29 +21,9 @@
  * 5. Accept ~2x margin as sufficient for real-world JPEG images
  */
 
-
-
-/* ref */
-void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x);
-
-/* xcore */
-#if defined(__XS3A__)
-    static inline void dct8x8_forward_16bit_xs3(int16_t* y, int8_t* x);
-#elif defined(__VX4B__)
-    static inline void dct8x8_forward_16bit_vx4(int16_t* y, int8_t* x);
-#endif
-
-void dct8x8_forward_16bit(int16_t* y, int8_t* x)
-{
-    #if defined(__XS3A__)
-        dct8x8_forward_16bit_xs3(y, x);
-    #elif defined(__VX4B__)
-        dct8x8_forward_16bit_vx4(y, x);
-    #else // referance
-        dct8x8_forward_16bit_ref(y, x);
-    #endif
-}
-
+/*
+ dct8x8 ref implementation
+*/
 static
 void dct8x8_vlmaccr(
     int16_t* out,
@@ -87,22 +67,6 @@ void convert_int8_to_int16(int16_t* dst, const int8_t* src)
     }
 }
 
-void dct8x8_forward_16bit_ref_single_loop(int16_t* y, int8_t* x)
-{
-    const int32_t* coeff = &dct8_matrix_precomputed[0][0];
-    int64_t acc = 0;
-    int in = 0;
-    int out = 0;
-    for (int i = 0; i < 4096; i++) {
-        acc += (int64_t)coeff[i] * x[in];
-        if (in++ == 63) {
-            y[out++] = (int16_t)((acc + (1 << 29)) >> 30);
-            acc = 0;
-            in = 0;
-        }
-    }
-}
-
 void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x)
 {
     int16_t x16[64];
@@ -116,4 +80,68 @@ void dct8x8_forward_16bit_ref(int16_t* y, int8_t* x)
 
     // Stage B: DCT + transpose, shift 20
     dct8x8_stage_ref(y, buff, dct8_matrix_16bit, 20);
+}
+
+
+/*
+ dct8x8 XS3 implementation
+*/
+#if defined(__XS3A__)
+
+extern int dct8x8_stageA_xs3_asm(
+    int16_t* y, const int8_t* x, const int16_t matrix[8][16]
+);
+extern int dct8x8_stageB_xs3_asm(
+    int16_t* y, const int16_t* x, const int16_t matrix[8][16]
+);
+
+void dct8x8_forward_16bit_xs3(int16_t* y, int8_t* x)
+{
+    // Assembly implementation (comment out ref above to use)
+    int16_t buff[8][8];
+    dct8x8_stageA_xs3_asm((int16_t*)buff, (const int8_t*)x, dct8_matrix_16bit);
+    dct8x8_stageB_xs3_asm((int16_t*)y, (const int16_t*)buff, dct8_matrix_16bit);
+}
+
+#endif // defined(__XS3A__)
+
+
+/*
+ dct8x8 VX4 implementation
+*/
+#if defined(__VX4B__)
+
+// External assembly implementation
+extern void dct8x8_stage_vx4_asm(
+    int16_t* out,
+    const int16_t* in,
+    const int16_t matrix[8][16],
+    const int16_t vshifts[16]);
+
+void dct8x8_forward_16bit_vx4(int16_t* y, int8_t* x)
+{
+    int16_t x16[64];
+    int16_t buff[64];
+
+    // Convert int8 input to int16
+    convert_int8_to_int16(x16, x);
+
+    // Stage A: DCT + transpose, shift 10
+    dct8x8_stage_vx4_asm(buff, x16, dct8_matrix_16bit, dct8_matrix_16bit_shift1);
+
+    // Stage B: DCT + transpose, shift 20
+    dct8x8_stage_vx4_asm(y, buff, dct8_matrix_16bit, dct8_matrix_16bit_shift2);
+}
+
+#endif // defined(__VX4B__)
+
+void dct8x8_forward_16bit(int16_t* y, int8_t* x)
+{
+    #if defined(__XS3A__)
+        dct8x8_forward_16bit_xs3(y, x);
+    #elif defined(__VX4B__)
+        dct8x8_forward_16bit_vx4(y, x);
+    #else // referance
+        dct8x8_forward_16bit_ref(y, x);
+    #endif
 }

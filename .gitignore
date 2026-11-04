@@ -54,4 +54,6 @@ examples/app_sram/trace.gtkw
 
 # Output
 **/test.jpg
+**/out.jpg
 **/output.jpg
+**/decoded.bmp

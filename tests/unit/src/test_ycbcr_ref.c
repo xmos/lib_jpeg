@@ -81,6 +81,6 @@ TEST(ycbcr, ref_vs_fw)
     print_array(out_fw, SIZE);
     float mse = compute_mse(out_ref, out_fw, SIZE);
     printf("mse : %f\n", mse);
-    printf("ref ticks: %u\n", t1 - t0);
-    printf("fw ticks: %u\n", t2 - t1);
+    printf("ref ticks: %lu\n", t1 - t0);
+    printf("fw ticks: %lu\n", t2 - t1);
 }

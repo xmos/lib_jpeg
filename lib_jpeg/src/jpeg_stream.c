@@ -8,9 +8,6 @@
 #include "jpeg.h"
 #include "jpeg_stream.h"
 
-#include "target/dct8x8.h"
-#include "target/streaming_rgb2ycbcr.h"
-
 /**
  * @file jpeg_stream.c
  * @brief JPEG encoding functions: color conversion, DCT, quantization, Huffman encoding
