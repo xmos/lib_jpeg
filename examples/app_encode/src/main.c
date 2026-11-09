@@ -5,7 +5,7 @@
  * @brief JPEG encode example using SRAM memory
  *
  * This example demonstrates JPEG encoding with image data in internal SRAM.
- * Generate test data with: python python/generate_test_data_sram.py
+ * Generate test data with: python python/generate_test_data.py --input <image>
  */
 
 #include <stdint.h>
