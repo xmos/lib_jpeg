@@ -16,6 +16,15 @@ void streaming_swap_chans(int8_t* buf, int cols, int chans, int ch1, int ch2);
 /** Convert grayscale to YCbCr (Y channel only) */
 void streaming_gray2ycbcr(int8_t* out, const int8_t* in, int cols, int chans, Colorspace cspace);
 
+/** Convert RGB to YCbCr (dispatches to xs3 / vx4 / reference implementation) */
+void jpeg_rgb2ycbcr(int8_t* out, const int8_t* in, int cols);
+
+/** Reference (floating point) RGB to YCbCr conversion */
+void jpeg_rgb2ycbcr_ref(int8_t* out, const int8_t* in, int cols);
+
+/** Fixed point (Q7) RGB to YCbCr conversion */
+void jpeg_rgb2ycbcr_fixed_point(int8_t* out, const int8_t* in, int cols);
+
 /* ============================================================================
  * DCT and Quantization
  * ============================================================================ */

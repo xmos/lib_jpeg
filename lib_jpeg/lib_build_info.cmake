@@ -3,11 +3,6 @@ set(LIB_VERSION 1.0.0)
 set(LIB_INCLUDES
     api
     src
-    src/target
-    src/target/ref
-    src/target/x86
-    src/target/xs3
-    src/target/vx4
     ../third_party/TJpgDec/src
     )
 # should depend on  "lib_xcore_math" see https://github.com/xmos/lib_jpeg/issues/3
