@@ -71,8 +71,16 @@ pipeline {
                 stage('Examples build') {
                     steps {
                         dir("${REPO_NAME}/examples") {
+                            
+                            // build xs3, vx4, vx4_xcc
                             xcoreBuildAllArch()
-                            xcoreBuild(buildDir: 'build_native', cmakeOpts: '-DBUILD_NATIVE=ON', archiveBins: false)
+
+                            // build native
+                            xcoreBuild(
+                                buildDir: 'build_native', 
+                                cmakeOpts: '-DBUILD_NATIVE=ON', 
+                                archiveBins: false
+                            )
                         }
                     }
                 }
