@@ -72,10 +72,7 @@ pipeline {
                     steps {
                         dir("${REPO_NAME}/examples") {
                             xcoreBuildAllArch()
-
-                            withTools(params.TOOLS_VERSION_XS) {
-                                xcoreBuild(buildDir: 'build_native', cmakeOpts: '-DBUILD_NATIVE=ON', archiveBins: false)
-                            }
+                            xcoreBuild(buildDir: 'build_native', cmakeOpts: '-DBUILD_NATIVE=ON', archiveBins: false)
                         }
                     }
                 }
@@ -118,10 +115,8 @@ pipeline {
                             }
 
                             // Native build runs the reference C implementation on the host
-                            withTools(params.TOOLS_VERSION_XS) {
-                                xcoreBuild(buildDir: 'build_native', cmakeOpts: '-DBUILD_NATIVE=ON', archiveBins: false)
-                                sh "./unit/bin/test_unit"
-                            }
+                            xcoreBuild(buildDir: 'build_native', cmakeOpts: '-DBUILD_NATIVE=ON', archiveBins: false)
+                            sh "./unit/bin/test_unit"
                         }
                     }
                 }
