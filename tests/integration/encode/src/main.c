@@ -75,7 +75,8 @@ int main(int argc, char* argv[])
     assert((width % IN_COLS) == 0 && "width must be a multiple of IN_COLS");
 
     const size_t src_size = ALIGN8((size_t)width * height * IMG_CHANS);
-    const size_t dst_size = ALIGN8(JPEG_OUTPUT_SIZE_SAFE(width, height, IMG_CHANS));
+    // Worst case: the encoder does not know dst capacity and any raw input is accepted
+    const size_t dst_size = ALIGN8(JPEG_OUTPUT_SIZE_MAX(width, height, IMG_CHANS));
 
     // Single stack buffer split into [src | dst]
     int8_t* buf = alloca(src_size + dst_size + 8);
