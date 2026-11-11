@@ -41,10 +41,11 @@ Features
 Known issues
 ************
 
-* Encoder dimensions must be multiples of 16, and the width must also be a multiple of
-  ``IN_COLS`` (80 by default).
+* Encoder dimensions must be multiples of 16.
 * The encoder is not thread safe: it uses shared static work buffers, so only one
   ``jpeg_encode()`` can run at a time.
+* On vx4 (xtc) the library is built with ``-Os`` instead of ``-O3``: at ``-O3`` the
+  encoder corrupts its stack. xs3 and vx4 (clang) use ``-O3``.
 * Encoder input must be 3-channel RGB or YCbCr.
 * Encoder output quality is fixed at Q50.
 * Decoder output format is RGB888.

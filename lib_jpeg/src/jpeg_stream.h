@@ -67,7 +67,7 @@ void block_enc(jpeg_encode_stream_t* s, uint32_t* word, int* word_bits,
 void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
     uint32_t* word, int* word_bits,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
-    const int8_t* in, uint16_t row_stride, Colorspace cspace);
+    const int8_t* in, uint16_t row_stride, uint16_t chunk_cols, Colorspace cspace);
 
 /** Flush remaining bits with 1-bit padding to byte boundary */
 void jpeg_encode_stream_flush_padding(jpeg_encode_stream_t* s,

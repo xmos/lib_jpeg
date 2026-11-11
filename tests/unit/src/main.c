@@ -15,5 +15,6 @@ int main(int argc, const char* argv[])
     RUN_TEST_GROUP(dct_compare);
     RUN_TEST_GROUP(rgb2ycbcr);
     RUN_TEST_GROUP(ycbcr);
+    RUN_TEST_GROUP(profile);
     return UNITY_END();
 }

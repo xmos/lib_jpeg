@@ -6,9 +6,6 @@
 #ifndef IN_ROWS
 #define IN_ROWS  16     ///< Chunk height (fixed for 4:2:0)
 #endif
-#ifndef IN_COLS
-#define IN_COLS  80     ///< Chunk width (multiple of 16)
-#endif
 #ifndef IN_CHANS
 #define IN_CHANS 3      ///< YCbCr channels
 #endif
@@ -58,6 +55,9 @@
 #endif
 
 /* Bitstream */
-#ifndef JPEG_BITSTREAM_WORDS
-#define JPEG_BITSTREAM_WORDS 256  ///< Encoder bitstream buffer size in 32-bit words (flushed every chunk)
-#endif
+/* Encoder chunk width: chosen at run time per image (largest multiple of 16
+ * that divides the width, up to JPEG_CHUNK_COLS_MAX). Fixed, not configurable:
+ * it sizes the static work buffers and the bitstream. */
+#define JPEG_CHUNK_COLS_MAX   192
+/* Bitstream holds one compressed chunk, ~4:1: 16 rows * cols * 3 chans / 4 bytes / 4 */
+#define JPEG_BITSTREAM_WORDS  (JPEG_CHUNK_COLS_MAX * 3)

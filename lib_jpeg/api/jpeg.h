@@ -91,6 +91,9 @@ typedef struct {
     int16_t prevDC_Y, prevDC_Cb, prevDC_Cr;
     uint16_t rows, cols, row_stride;
     Colorspace colorspace;
+    uint16_t chunk_cols;    ///< chunk width chosen for this image
+    uint16_t row;           ///< next row to encode (strip API)
+    uint8_t restart_idx;    ///< next restart marker index
 } jpeg_encode_t;
 
 /**
@@ -148,6 +151,54 @@ void jpeg_encode(jpeg_encode_t* enc, const void* src);
  * Finalize JPEG and return output size.
  */
 size_t jpeg_encode_finish(jpeg_encode_t* enc);
+
+/* ---------- Streaming API -------------- */
+/*
+ * Input and output are both streamed: the image is fed IN_ROWS (16) rows at a
+ * time, and every call writes into the dst it is given and returns the number of
+ * bytes written, so the caller can send them and reuse the buffer.
+ *
+ *   n = jpeg_encode_stream_start(&enc, buf, rows, cols, 3, RGB);    send(buf, n);
+ *   for each 16-row strip:
+ *       n = jpeg_encode_stream_strip(&enc, buf, strip);             send(buf, n);
+ *   n = jpeg_encode_stream_finish(&enc, buf);                       send(buf, n);
+ *
+ * buf must hold JPEG_STREAM_OUTPUT_SIZE_SAFE(cols, channels) bytes.
+ */
+
+/**
+ * Output buffer size for one streaming call (header or one strip),
+ * same ~4:1 assumption as JPEG_OUTPUT_SIZE_SAFE.
+ */
+#ifndef JPEG_STREAM_OUTPUT_SIZE_SAFE
+#define JPEG_STREAM_OUTPUT_SIZE_SAFE(w,c) JPEG_OUTPUT_SIZE_SAFE(w, IN_ROWS, c)
+#endif
+
+/**
+ * Initialize encoder and write JPEG headers into dst.
+ * @returns bytes written
+ */
+size_t jpeg_encode_stream_start(
+    jpeg_encode_t* enc,
+    void* dst,
+    uint16_t rows,
+    uint16_t cols,
+    uint16_t channels,
+    Colorspace colorspace
+);
+
+/**
+ * Encode the next strip of IN_ROWS (16) rows into dst.
+ * The strip holds IN_ROWS * cols * channels bytes, with the same layout as jpeg_encode().
+ * @returns bytes written
+ */
+size_t jpeg_encode_stream_strip(jpeg_encode_t* enc, void* dst, const void* strip);
+
+/**
+ * Write the end of image marker into dst.
+ * @returns bytes written
+ */
+size_t jpeg_encode_stream_finish(jpeg_encode_t* enc, void* dst);
 
 /**
  * brief description

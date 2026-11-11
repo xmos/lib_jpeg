@@ -10,7 +10,17 @@ set(LIB_DEPENDENT_MODULES "")
 
 set(LIB_OPTIONAL_HEADERS jpeg_conf.h)
 
-set(LIB_COMPILER_FLAGS -Os
+# -O3 on xs3 and vx4 (clang), ~13% faster than -Os.
+# vx4 (xtc) stays at -Os: at -O3 the encoder corrupts its stack
+# (jpeg_stream.c, even with the reference C kernels).
+# See "Known issues" in README.rst.
+if(APP_BUILD_ARCH STREQUAL "xs3a" OR XMOS_IS_RV)
+    set(LIB_OPT_LEVEL -O3)
+else()
+    set(LIB_OPT_LEVEL -Os)
+endif()
+
+set(LIB_COMPILER_FLAGS ${LIB_OPT_LEVEL}
                        -g)
 
 set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS})

@@ -289,7 +289,7 @@ const uint8_t jpeg_fixed_tables[] = {
     // DRI marker (6 bytes)
     0xFF, 0xDD,              // DRI marker
     0x00, 0x04,              // length
-    0x00, (IN_COLS / 16),
+    0x00, 0x00,              // restart interval in MCUs, set at run time (chunk_cols / 16)
     // SOS (14 bytes)
     0xFF, 0xDA,              // SOS marker
     0x00, 0x0C,              // length = 12
@@ -330,12 +330,26 @@ static void write_sof(void** imageFile, uint16_t rows, uint16_t cols, uint16_t c
     mem_write(sof, sizeof(sof), imageFile);
 }
 
-void jpeg_encode_write_header(void** imageFile, uint16_t rows, uint16_t cols, uint16_t chans)
+/* The restart interval is the last DRI byte, just before the 14-byte SOS segment */
+#define FIXED_TABLES_DRI_FROM_END  (14 + 1)
+
+void jpeg_encode_write_header(void** imageFile, uint16_t rows, uint16_t cols, uint16_t chans,
+    uint8_t restart_interval)
 {
     mem_write(jpeg_dqt_luminance, jpeg_dqt_luminance_size, imageFile);
     mem_write(jpeg_dqt_chrominance, jpeg_dqt_chrominance_size, imageFile);
     write_sof(imageFile, rows, cols, chans);
     mem_write(jpeg_fixed_tables, jpeg_fixed_tables_size, imageFile);
+    ((uint8_t*)*imageFile)[-FIXED_TABLES_DRI_FROM_END] = restart_interval;
+}
+
+/* Largest multiple of 16 that divides cols and fits the work buffers */
+static uint16_t pick_chunk_cols(uint16_t cols)
+{
+    for (uint16_t c = JPEG_CHUNK_COLS_MAX; c > 16; c -= 16) {
+        if (cols % c == 0) return c;
+    }
+    return 16;
 }
 
 void jpeg_encode_write_footer(void** imageFile)
@@ -389,7 +403,6 @@ void jpeg_encode_start(
     assert(dst != NULL && "Destination buffer is NULL");
     assert((rows % 16) == 0 && "Image height must be a multiple of 16");
     assert((cols % 16) == 0 && "Image width must be a multiple of 16");
-    assert((cols % IN_COLS) == 0 && "Image width must be a multiple of IN_COLS");
     assert(channels == 3 && "Only 3-channel images supported");
     assert((colorspace == RGB || colorspace == YCbCr) && "Unsupported colorspace");
 
@@ -400,6 +413,7 @@ void jpeg_encode_start(
     enc->cols = cols;
     enc->row_stride = cols * channels;
     enc->colorspace = colorspace;
+    enc->chunk_cols = pick_chunk_cols(cols);
 
     // Reset encoding state
     enc->word = 0;
@@ -407,6 +421,8 @@ void jpeg_encode_start(
     enc->prevDC_Y = 0;
     enc->prevDC_Cb = 0;
     enc->prevDC_Cr = 0;
+    enc->row = 0;
+    enc->restart_idx = 0;
 
     // Reset bitstream
     memset(&enc->stream.bitstream, 0, JPEG_BITSTREAM_WORDS * 4);
@@ -414,41 +430,50 @@ void jpeg_encode_start(
     enc->stream.numel = 0;
 
     // Write JPEG header
-    jpeg_encode_write_header(&enc->dst, rows, cols, IN_CHANS);
+    jpeg_encode_write_header(&enc->dst, rows, cols, IN_CHANS, enc->chunk_cols / 16);
+}
+
+/* Encode the next IN_ROWS (16) rows, output appended at enc->dst */
+static void encode_strip(jpeg_encode_t* enc, const void* strip)
+{
+    assert(enc->row < enc->rows && "All rows already encoded");
+    const int8_t* img = (const int8_t*)strip;
+    const int is_last_row = (enc->row == enc->rows - IN_ROWS);
+
+    for (int col = 0; col < enc->cols; col += enc->chunk_cols) {
+        // Encode 16 x chunk_cols chunk
+        jpeg_encode_stream_subimage(&enc->stream,
+            &enc->word, &enc->word_bits,
+            &enc->prevDC_Y, &enc->prevDC_Cb, &enc->prevDC_Cr,
+            img + col * IN_CHANS,
+            enc->row_stride, enc->chunk_cols, enc->colorspace);
+
+        // Flush bitstream
+        jpeg_encode_stream_flush_padding(&enc->stream,
+            &enc->word, &enc->word_bits);
+
+        // Determine restart marker (0 for last block)
+        int is_last = is_last_row && (col == enc->cols - enc->chunk_cols);
+        uint16_t restart = is_last ? 0 : (0xFFD0 | (enc->restart_idx++ % 8));
+
+        if (!is_last) {
+            enc->prevDC_Y = 0;
+            enc->prevDC_Cb = 0;
+            enc->prevDC_Cr = 0;
+        }
+
+        flush_bitstream(enc, restart);
+    }
+    enc->row += IN_ROWS;
 }
 
 void jpeg_encode(jpeg_encode_t* enc, const void* src)
 {
     const int8_t* img = (const int8_t*)src;
-    Colorspace cspace = enc->colorspace;
-    uint8_t restart_idx = 0;
 
-    // Process image in 16-row chunks
+    // Process image in 16-row strips
     for (int row = 0; row < enc->rows; row += IN_ROWS) {
-        for (int col = 0; col < enc->cols; col += IN_COLS) {
-            // Encode 16x IN_COLS chunk
-            jpeg_encode_stream_subimage(&enc->stream,
-                &enc->word, &enc->word_bits,
-                &enc->prevDC_Y, &enc->prevDC_Cb, &enc->prevDC_Cr,
-                img + (row * enc->row_stride + col * IN_CHANS),
-                enc->row_stride, cspace);
-
-            // Flush bitstream
-            jpeg_encode_stream_flush_padding(&enc->stream,
-                &enc->word, &enc->word_bits);
-
-            // Determine restart marker (0 for last block)
-            int is_last = (row == enc->rows - IN_ROWS) && (col == enc->cols - IN_COLS);
-            uint16_t restart = is_last ? 0 : (0xFFD0 | (restart_idx++ % 8));
-
-            if (!is_last) {
-                enc->prevDC_Y = 0;
-                enc->prevDC_Cb = 0;
-                enc->prevDC_Cr = 0;
-            }
-
-            flush_bitstream(enc, restart);
-        }
+        encode_strip(enc, img + row * enc->row_stride);
     }
 }
 
@@ -456,4 +481,47 @@ size_t jpeg_encode_finish(jpeg_encode_t* enc)
 {
     jpeg_encode_write_footer(&enc->dst);
     return (size_t)((uint8_t*)enc->dst - (uint8_t*)enc->dst_start);
+}
+
+// ============================================================================
+// Streaming output API
+// ============================================================================
+
+/* Point the output at dst; the bytes written since are enc->dst - dst */
+static void set_dst(jpeg_encode_t* enc, void* dst)
+{
+    assert(dst != NULL && "Destination buffer is NULL");
+    enc->dst = dst;
+    enc->dst_start = dst;
+}
+
+static size_t bytes_written(const jpeg_encode_t* enc)
+{
+    return (size_t)((uint8_t*)enc->dst - (uint8_t*)enc->dst_start);
+}
+
+size_t jpeg_encode_stream_start(
+    jpeg_encode_t* enc,
+    void* dst,
+    uint16_t rows,
+    uint16_t cols,
+    uint16_t channels,
+    Colorspace colorspace)
+{
+    jpeg_encode_start(enc, dst, rows, cols, channels, colorspace);
+    return bytes_written(enc);
+}
+
+size_t jpeg_encode_stream_strip(jpeg_encode_t* enc, void* dst, const void* strip)
+{
+    set_dst(enc, dst);
+    encode_strip(enc, strip);
+    return bytes_written(enc);
+}
+
+size_t jpeg_encode_stream_finish(jpeg_encode_t* enc, void* dst)
+{
+    set_dst(enc, dst);
+    jpeg_encode_write_footer(&enc->dst);
+    return bytes_written(enc);
 }

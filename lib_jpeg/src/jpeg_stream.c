@@ -23,8 +23,8 @@
  * VPU_PAD: the vx4 rgb2ycbcr loads 32 bytes and stores 16 bytes per 15-byte step,
  * so it reads up to 17 bytes and writes 1 byte past the end of a row. */
 #define VPU_PAD 32
-static WORD_ALIGNED int8_t img_YCbCr_workspace[IN_ROWS * IN_COLS * IN_CHANS + VPU_PAD];
-static WORD_ALIGNED int8_t row_workspace[IN_COLS * IN_CHANS + VPU_PAD];
+static WORD_ALIGNED int8_t img_YCbCr_workspace[IN_ROWS * JPEG_CHUNK_COLS_MAX * IN_CHANS + VPU_PAD];
+static WORD_ALIGNED int8_t row_workspace[JPEG_CHUNK_COLS_MAX * IN_CHANS + VPU_PAD];
 
 // ============================================================================
 // Color Space Conversion
@@ -34,21 +34,21 @@ static WORD_ALIGNED int8_t row_workspace[IN_COLS * IN_CHANS + VPU_PAD];
 // Block Extraction
 // ============================================================================
 
-static void Y_crop(int8_t data_unit[8][8], const int8_t* inBuf, int row_idx, int col_idx)
+static void Y_crop(int8_t data_unit[8][8], const int8_t* inBuf, int cols, int row_idx, int col_idx)
 {
     for (int row = 0; row < 8; row++) {
         for (int col = 0; col < 8; col++) {
-            data_unit[row][col] = inBuf[(row + row_idx) * IN_COLS * IN_CHANS + (col + col_idx) * IN_CHANS];
+            data_unit[row][col] = inBuf[(row + row_idx) * cols * IN_CHANS + (col + col_idx) * IN_CHANS];
         }
     }
 }
 
-static void chroma_downsample_420(int8_t Cr[8][8], int8_t Cb[8][8], const int8_t* inBuf, int col_idx)
+static void chroma_downsample_420(int8_t Cr[8][8], int8_t Cb[8][8], const int8_t* inBuf, int cols, int col_idx)
 {
     for (int row = 0; row < 8; row++) {
         for (int col = 0; col < 8; col++) {
             int offset = (
-                2 * row * IN_COLS * IN_CHANS + col_idx * IN_CHANS + 2 * col * IN_CHANS
+                2 * row * cols * IN_CHANS + col_idx * IN_CHANS + 2 * col * IN_CHANS
             );
             Cr[row][col] = inBuf[offset + 2];
             Cb[row][col] = inBuf[offset + 1];
@@ -245,8 +245,9 @@ static void process_block(
 void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
     uint32_t* word, int* word_bits,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
-    const int8_t* inBuf, uint16_t row_stride, const Colorspace in_cspace)
+    const int8_t* inBuf, uint16_t row_stride, uint16_t chunk_cols, const Colorspace in_cspace)
 {
+    assert(chunk_cols % 16 == 0 && chunk_cols <= JPEG_CHUNK_COLS_MAX);
     WORD_ALIGNED int8_t Y1[8][8], Y2[8][8], Y3[8][8], Y4[8][8], Cb[8][8], Cr[8][8];
     int8_t* img_YCbCr = img_YCbCr_workspace;
 
@@ -255,26 +256,26 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
     // Color space conversion
     if (in_cspace == RGB) {
         for (int row = 0; row < IN_ROWS; row++) {
-            memcpy(row_workspace, &inBuf[row * row_stride], IN_COLS * IN_CHANS);
-            jpeg_rgb2ycbcr(&img_YCbCr[row * IN_COLS * IN_CHANS], row_workspace, IN_COLS);
+            memcpy(row_workspace, &inBuf[row * row_stride], chunk_cols * IN_CHANS);
+            jpeg_rgb2ycbcr(&img_YCbCr[row * chunk_cols * IN_CHANS], row_workspace, chunk_cols);
         }
     } else if (in_cspace == YCbCr) {
         // Copy each row respecting the source stride
         for (int row = 0; row < IN_ROWS; row++) {
-            memcpy(&img_YCbCr[row * IN_COLS * IN_CHANS], &inBuf[row * row_stride], IN_COLS * IN_CHANS);
+            memcpy(&img_YCbCr[row * chunk_cols * IN_CHANS], &inBuf[row * row_stride], chunk_cols * IN_CHANS);
         }
     }
 
     // Process each 16x16 MCU: 4 Y blocks + 1 Cb + 1 Cr
-    for (int col = 0; col < IN_COLS; col += 16) {
+    for (int col = 0; col < chunk_cols; col += 16) {
         // Extract 4 luminance blocks (2x2 pattern)
-        Y_crop(Y1, img_YCbCr, 0, col);
-        Y_crop(Y2, img_YCbCr, 0, col + 8);
-        Y_crop(Y3, img_YCbCr, 8, col);
-        Y_crop(Y4, img_YCbCr, 8, col + 8);
+        Y_crop(Y1, img_YCbCr, chunk_cols, 0, col);
+        Y_crop(Y2, img_YCbCr, chunk_cols, 0, col + 8);
+        Y_crop(Y3, img_YCbCr, chunk_cols, 8, col);
+        Y_crop(Y4, img_YCbCr, chunk_cols, 8, col + 8);
 
         // Extract chroma (4:2:0 downsampled)
-        chroma_downsample_420(Cr, Cb, img_YCbCr, col);
+        chroma_downsample_420(Cr, Cb, img_YCbCr, chunk_cols, col);
 
         // Encode Y1, Y2, Y3, Y4 (luminance)
         process_block(s, word, word_bits, prevDC_Y, Y1, QL50_mul, QL50_rshift,
