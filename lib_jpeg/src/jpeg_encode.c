@@ -371,7 +371,7 @@ static void flush_bitstream(jpeg_encode_t* enc, uint16_t restart)
     }
 
     // Reset stream
-    memset(s->bitstream, 0, min(N * 4, s->numel * 4 + 8));
+    memset(s->bitstream, 0, min(JPEG_BITSTREAM_WORDS * 4, s->numel * 4 + 8));
     s->bit_idx = 0;
     s->numel = 0;
 }
@@ -389,6 +389,7 @@ void jpeg_encode_start(
     assert(dst != NULL && "Destination buffer is NULL");
     assert((rows % 16) == 0 && "Image height must be a multiple of 16");
     assert((cols % 16) == 0 && "Image width must be a multiple of 16");
+    assert((cols % IN_COLS) == 0 && "Image width must be a multiple of IN_COLS");
     assert(channels == 3 && "Only 3-channel images supported");
     assert((colorspace == RGB || colorspace == YCbCr) && "Unsupported colorspace");
 
@@ -408,7 +409,7 @@ void jpeg_encode_start(
     enc->prevDC_Cr = 0;
 
     // Reset bitstream
-    memset(&enc->stream.bitstream, 0, N * 4);
+    memset(&enc->stream.bitstream, 0, JPEG_BITSTREAM_WORDS * 4);
     enc->stream.bit_idx = 0;
     enc->stream.numel = 0;
 

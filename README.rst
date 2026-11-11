@@ -41,7 +41,10 @@ Features
 Known issues
 ************
 
-* Encoder dimensions must be multiples of 16.
+* Encoder dimensions must be multiples of 16, and the width must also be a multiple of
+  ``IN_COLS`` (80 by default).
+* The encoder is not thread safe: it uses shared static work buffers, so only one
+  ``jpeg_encode()`` can run at a time.
 * Encoder input must be 3-channel RGB or YCbCr.
 * Encoder output quality is fixed at Q50.
 * Decoder output format is RGB888.

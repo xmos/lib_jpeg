@@ -72,6 +72,7 @@ int main(int argc, char* argv[])
 
     assert(width > 0 && height > 0 && "invalid image size");
     assert((width % 16) == 0 && (height % 16) == 0 && "width and height must be multiples of 16");
+    assert((width % IN_COLS) == 0 && "width must be a multiple of IN_COLS");
 
     const size_t src_size = ALIGN8((size_t)width * height * IMG_CHANS);
     const size_t dst_size = ALIGN8(JPEG_OUTPUT_SIZE_SAFE(width, height, IMG_CHANS));

@@ -28,7 +28,8 @@ DATA_DIR = CWD / "data"
 SAMPLE_IMG = REPO_ROOT / "examples" / "app_decode" / "xmos-sw-ip.jpg"
 
 WIDTH, HEIGHT = 160, 128
-assert WIDTH % 16 == 0 and HEIGHT % 16 == 0, "WIDTH and HEIGHT must be multiples of 16"
+IN_COLS = 80  # lib_jpeg default chunk width
+assert WIDTH % IN_COLS == 0 and HEIGHT % 16 == 0, "WIDTH must be a multiple of IN_COLS, HEIGHT of 16"
 
 # lib_jpeg uses fixed Q50 tables (sample image: ~26.7 dB, SSIM ~0.77)
 MIN_PSNR_DB = 25.0
