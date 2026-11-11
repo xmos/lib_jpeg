@@ -72,7 +72,7 @@ typedef enum { GRAY, BGR, BGRA, RGB, RGBA, YUV, YCbCr, UNDEFINED } Colorspace;
  * jpeg_encode_stream_t JPEG Encoder Stream Structure more
  */
 typedef struct {
-    uint32_t bitstream[N];  ///< bitstream
+    uint32_t bitstream[JPEG_BITSTREAM_WORDS];  ///< bitstream
     int numel;              ///< numel
     int bit_idx;            ///< bit_idx
     int n_chans;            ///< n_chans

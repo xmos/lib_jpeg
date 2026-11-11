@@ -15,3 +15,10 @@ def pytest_addoption(parser):
         choices=["smoke", "default", "extended"],
         help="Test coverage level",
     )
+
+    parser.addoption(
+        "--native",
+        action="store_true",
+        default=False,
+        help="Run native (host, Linux) binaries instead of xsim",
+    )

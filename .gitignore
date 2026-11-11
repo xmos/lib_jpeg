@@ -53,6 +53,7 @@ doc/_build/pdf/*.pdf
 examples/app_sram/trace.gtkw
 
 # Output
+tests/**/data/
 **/test.jpg
 **/out.jpg
 **/output.jpg

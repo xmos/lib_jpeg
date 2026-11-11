@@ -58,10 +58,6 @@
 #endif
 
 /* Bitstream */
-#ifndef N
-#ifdef MAX_SIZE_JPEG_BITSTREAM
-#define N (MAX_SIZE_JPEG_BITSTREAM)
-#else
-#define N (256)
-#endif
+#ifndef JPEG_BITSTREAM_WORDS
+#define JPEG_BITSTREAM_WORDS 256  ///< Encoder bitstream buffer size in 32-bit words (flushed every chunk)
 #endif

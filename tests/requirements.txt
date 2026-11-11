@@ -19,6 +19,9 @@
 # The same modules should appear in the pyproject.toml list as given below.
 pytest==8.3.3
 pytest-xdist==3.6.1
+numpy==1.26.4
+pillow==11.3.0
+scikit-image==0.24.0
 
 # Development dependencies
 #

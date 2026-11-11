@@ -18,6 +18,14 @@
 #include <xclib.h>
 #endif
 
+/* Static workspaces: large stack buffers here corrupt the stack on vx4.
+ * Not thread safe: concurrent encoders would share these buffers.
+ * VPU_PAD: the vx4 rgb2ycbcr loads 32 bytes and stores 16 bytes per 15-byte step,
+ * so it reads up to 17 bytes and writes 1 byte past the end of a row. */
+#define VPU_PAD 32
+static WORD_ALIGNED int8_t img_YCbCr_workspace[IN_ROWS * IN_COLS * IN_CHANS + VPU_PAD];
+static WORD_ALIGNED int8_t row_workspace[IN_COLS * IN_CHANS + VPU_PAD];
+
 // ============================================================================
 // Color Space Conversion
 // ============================================================================
@@ -109,7 +117,7 @@ static inline size_t min(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y));
 /** Push bytes from current_word into bitstream, handling 0xFF byte stuffing */
 void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int stream_wlen)
 {
-    assert(s->numel <= N);
+    assert(s->numel <= JPEG_BITSTREAM_WORDS);
 
     for (int j = max((word_bits / 8 - 1), 0); j >= 0; j--) {
         uint8_t byte = (uint8_t)(word >> (j * 8));
@@ -239,17 +247,16 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
     const int8_t* inBuf, uint16_t row_stride, const Colorspace in_cspace)
 {
-    WORD_ALIGNED int8_t img_YCbCr[IN_ROWS * IN_COLS * IN_CHANS];
     WORD_ALIGNED int8_t Y1[8][8], Y2[8][8], Y3[8][8], Y4[8][8], Cb[8][8], Cr[8][8];
+    int8_t* img_YCbCr = img_YCbCr_workspace;
 
     assert(IN_CHANS == 3);
 
     // Color space conversion
     if (in_cspace == RGB) {
         for (int row = 0; row < IN_ROWS; row++) {
-            WORD_ALIGNED int8_t tmp[IN_COLS * IN_CHANS];
-            memcpy(tmp, &inBuf[row * row_stride], IN_COLS * IN_CHANS);
-            jpeg_rgb2ycbcr(&img_YCbCr[row * IN_COLS * IN_CHANS], tmp, IN_COLS);
+            memcpy(row_workspace, &inBuf[row * row_stride], IN_COLS * IN_CHANS);
+            jpeg_rgb2ycbcr(&img_YCbCr[row * IN_COLS * IN_CHANS], row_workspace, IN_COLS);
         }
     } else if (in_cspace == YCbCr) {
         // Copy each row respecting the source stride
