@@ -249,7 +249,7 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
         for (int row = 0; row < IN_ROWS; row++) {
             WORD_ALIGNED int8_t tmp[IN_COLS * IN_CHANS];
             memcpy(tmp, &inBuf[row * row_stride], IN_COLS * IN_CHANS);
-            streaming_rgb2ycbcr(&img_YCbCr[row * IN_COLS * IN_CHANS], tmp, IN_COLS);
+            jpeg_rgb2ycbcr(&img_YCbCr[row * IN_COLS * IN_CHANS], tmp, IN_COLS);
         }
     } else if (in_cspace == YCbCr) {
         // Copy each row respecting the source stride

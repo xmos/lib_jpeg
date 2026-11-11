@@ -10,7 +10,6 @@
 
 #include "jpeg.h"
 #include "jpeg_stream.h"
-#include "streaming_rgb2ycbcr.h"
 
 #include "unity_fixture.h"
 
@@ -73,9 +72,9 @@ TEST(ycbcr, ref_vs_fw)
     rand_array(in_arr, SIZE);
     clock_t t0, t1, t2;
     t0 = clock();
-    streaming_rgb2ycbcr_ref(out_ref, in_arr, NPX);
+    jpeg_rgb2ycbcr_ref(out_ref, in_arr, NPX);
     t1 = clock();
-    streaming_rgb2ycbcr(out_fw, in_arr, NPX);
+    jpeg_rgb2ycbcr(out_fw, in_arr, NPX);
     t2 = clock();
     print_array(out_ref, SIZE);
     print_array(out_fw, SIZE);
