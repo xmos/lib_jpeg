@@ -3,7 +3,7 @@ include($ENV{XMOS_CMAKE_PATH}/xcommon.cmake)
 project(app_decode)
 
 # Setup sandbox
-set(XMOS_SANDBOX_DIR        ${CMAKE_SOURCE_DIR}/../../..)
+set(XMOS_SANDBOX_DIR        ${CMAKE_CURRENT_LIST_DIR}/../../..)
 
 # Compiler flags common to all build targets
 set(APP_COMPILER_FLAGS

@@ -5,7 +5,7 @@
  * @brief JPEG encode example using SRAM memory
  *
  * This example demonstrates JPEG encoding with image data in internal SRAM.
- * Generate test data with: python python/generate_test_data_sram.py
+ * Generate test data with: python python/generate_test_data.py --input <image>
  */
 
 #include <stdint.h>
@@ -25,7 +25,7 @@
 #define BUFF_LOCATION
 #endif
 
-#define TICKS_TO_MS(x) ((float)(x * 1000) / CLOCKS_PER_SEC)
+#define TICKS_TO_MS(x) ((float)((x) * 1000.0) / CLOCKS_PER_SEC)
 
 // ============================================================================
 // Memory Layout
@@ -78,7 +78,7 @@ int main()
     printf("| %-16s | %12.2f KiB |\n",   "Input Size", (float)sizeof(image_data) / 1024);
     printf("| %-16s | %12.2f KiB |\n",   "Output Buffer", (float)DST_SIZE / 1024);
     printf("| %-16s | %12.2f KiB |\n",   "Output Filesize", (float)size / 1024);
-    printf("| %-16s | %11.4f ms |\n",    "Time Taken", TICKS_TO_MS(t1 - t0));
+    printf("| %-16s | %13.4f ms |\n",    "Time Taken", TICKS_TO_MS(t1 - t0));
     printf("---------------------------------------\n");
     return 0;
 }

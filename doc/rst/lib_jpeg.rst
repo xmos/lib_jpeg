@@ -266,19 +266,10 @@ Running Tests on XCORE
 
 .. code-block:: bash
 
-    cd lib_jpeg/tests/unit
+    cd lib_jpeg/tests
     cmake -G Ninja -B build
     ninja -C build
-    xsim bin/unit.xe
-
-Running Tests with pytest
-=========================
-
-.. code-block:: bash
-
-    cd lib_jpeg/tests
-    pip install -r requirements.txt
-    python -m pytest unit.py -v
+    xsim unit/bin/test_unit.xe
 
 Test Coverage
 =============

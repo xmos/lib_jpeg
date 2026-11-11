@@ -163,6 +163,15 @@ jpeg_decode_result_t jpeg_decode(
     jpeg_decode_info_t* info
 );
 
+/**
+ * brief description
+ */
+void jpeg_rgb2ycbcr(
+    int8_t* out,
+    const int8_t* in,
+    int cols
+);
+
 /* Tables */
 extern uint8_t  zigzag_table[64];
 extern const int16_t dct8_matrix_16bit_shift1[16];

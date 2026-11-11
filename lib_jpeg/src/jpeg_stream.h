@@ -5,7 +5,6 @@
 #include <stdint.h>
 
 #include "jpeg.h"
-#include "dct8x8.h"
 
 /* ============================================================================
  * Color Space Conversion
@@ -17,9 +16,20 @@ void streaming_swap_chans(int8_t* buf, int cols, int chans, int ch1, int ch2);
 /** Convert grayscale to YCbCr (Y channel only) */
 void streaming_gray2ycbcr(int8_t* out, const int8_t* in, int cols, int chans, Colorspace cspace);
 
+/** Convert RGB to YCbCr (dispatches to xs3 / vx4 / reference implementation) */
+void jpeg_rgb2ycbcr(int8_t* out, const int8_t* in, int cols);
+
+/** Reference (floating point) RGB to YCbCr conversion */
+void jpeg_rgb2ycbcr_ref(int8_t* out, const int8_t* in, int cols);
+
+/** Fixed point (Q7) RGB to YCbCr conversion */
+void jpeg_rgb2ycbcr_fixed_point(int8_t* out, const int8_t* in, int cols);
+
 /* ============================================================================
  * DCT and Quantization
  * ============================================================================ */
+
+void dct8x8_forward_16bit(int16_t* y, int8_t* x);
 
 /** Quantize 8x8 block using multiplication and right-shift */
 void block_quant_int16_mul(int16_t out[8][8], const int16_t in[8][8], const int32_t Q_mul[8][8], int rshift);

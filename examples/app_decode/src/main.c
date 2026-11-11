@@ -12,7 +12,7 @@
 
 #include "jpeg.h"
 
-#define TICKS_TO_MS(x) ((float)(x * 1000) / CLOCKS_PER_SEC)
+#define TICKS_TO_MS(x) ((float)((x) * 1000) / CLOCKS_PER_SEC)
 
 #define JPEG_INPUT_FILE       "xmos-sw-ip.jpg"
 #define BMP_OUTPUT_FILE       "decoded.bmp"
