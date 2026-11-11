@@ -106,25 +106,32 @@ pipeline {
                     steps {
                         dir("${REPO_NAME}/tests") {
                             // test_unit returns the Unity failure count, which xsim passes through as its exit code
+                            // runPytest runs the integration tests (integration/*/test_*.py)
+                            createVenv(reqFile: "requirements.txt")
+                            withVenv {
+                                withTools(params.TOOLS_VERSION_XS) {
+                                    xcoreBuild(archiveBins: false)
+                                    sh "xsim unit/bin/test_unit.xe"
+                                    runPytest("--level=${params.TEST_LEVEL}")
+                                }
 
-                            withTools(params.TOOLS_VERSION_XS) {
-                                xcoreBuild(archiveBins: false)
-                                sh "xsim unit/bin/test_unit.xe"
+                                withTools(params.TOOLS_VERSION_VX) {
+                                    xcoreBuild(archiveBins: false)
+                                    sh "xsim unit/bin/test_unit.xe"
+                                    runPytest("--level=${params.TEST_LEVEL}")
+                                }
+
+                                withTools(params.TOOLS_VERSION_VX_XCC) {
+                                    xcoreBuild(archiveBins: false, cmakeOpts: '-DAPP_HW_TARGET=XK-EVK-XU416')
+                                    sh "xsim unit/bin/test_unit.xe"
+                                    runPytest("--level=${params.TEST_LEVEL}")
+                                }
+
+                                // Native build runs the reference C implementation on the host
+                                xcoreBuild(buildDir: 'build_native', cmakeOpts: '-DBUILD_NATIVE=ON', archiveBins: false)
+                                sh "./unit/bin/test_unit"
+                                runPytest("--level=${params.TEST_LEVEL} --native")
                             }
-
-                            withTools(params.TOOLS_VERSION_VX) {
-                                xcoreBuild(archiveBins: false)
-                                sh "xsim unit/bin/test_unit.xe"
-                            }
-
-                            withTools(params.TOOLS_VERSION_VX_XCC) {
-                                xcoreBuild(archiveBins: false, cmakeOpts: '-DAPP_HW_TARGET=XK-EVK-XU416')
-                                sh "xsim unit/bin/test_unit.xe"
-                            }
-
-                            // Native build runs the reference C implementation on the host
-                            xcoreBuild(buildDir: 'build_native', cmakeOpts: '-DBUILD_NATIVE=ON', archiveBins: false)
-                            sh "./unit/bin/test_unit"
                         }
                     }
                 }

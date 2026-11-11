@@ -18,6 +18,10 @@
 #include <xclib.h>
 #endif
 
+/* Static workspaces: large stack buffers here corrupt the stack on vx4 */
+static WORD_ALIGNED int8_t img_YCbCr_workspace[IN_ROWS * IN_COLS * IN_CHANS];
+static WORD_ALIGNED int8_t row_workspace[IN_COLS * IN_CHANS];
+
 // ============================================================================
 // Color Space Conversion
 // ============================================================================
@@ -239,17 +243,16 @@ void jpeg_encode_stream_subimage(jpeg_encode_stream_t* s,
     int16_t* prevDC_Y, int16_t* prevDC_Cb, int16_t* prevDC_Cr,
     const int8_t* inBuf, uint16_t row_stride, const Colorspace in_cspace)
 {
-    WORD_ALIGNED int8_t img_YCbCr[IN_ROWS * IN_COLS * IN_CHANS];
     WORD_ALIGNED int8_t Y1[8][8], Y2[8][8], Y3[8][8], Y4[8][8], Cb[8][8], Cr[8][8];
+    int8_t* img_YCbCr = img_YCbCr_workspace;
 
     assert(IN_CHANS == 3);
 
     // Color space conversion
     if (in_cspace == RGB) {
         for (int row = 0; row < IN_ROWS; row++) {
-            WORD_ALIGNED int8_t tmp[IN_COLS * IN_CHANS];
-            memcpy(tmp, &inBuf[row * row_stride], IN_COLS * IN_CHANS);
-            jpeg_rgb2ycbcr(&img_YCbCr[row * IN_COLS * IN_CHANS], tmp, IN_COLS);
+            memcpy(row_workspace, &inBuf[row * row_stride], IN_COLS * IN_CHANS);
+            jpeg_rgb2ycbcr(&img_YCbCr[row * IN_COLS * IN_CHANS], row_workspace, IN_COLS);
         }
     } else if (in_cspace == YCbCr) {
         // Copy each row respecting the source stride

@@ -52,7 +52,6 @@ TEST(rgb2ycbcr, black)
     // Black: RGB = (0,0,0) in unsigned = (-128,-128,-128) in signed
     fill_rgb(rgb, TEST_COLS, -128, -128, -128);
     jpeg_rgb2ycbcr(ycbcr, rgb, TEST_COLS);
-
     // Y should be -128 (0 in unsigned), Cb and Cr should be ~0
     printf("Black: Y=%d, Cb=%d, Cr=%d\n", ycbcr[0], ycbcr[1], ycbcr[2]);
     TEST_ASSERT_INT8_WITHIN(TOLERANCE, -128, ycbcr[0]);  // Y
@@ -68,7 +67,6 @@ TEST(rgb2ycbcr, white)
     // White: RGB = (255,255,255) in unsigned = (127,127,127) in signed
     fill_rgb(rgb, TEST_COLS, 127, 127, 127);
     jpeg_rgb2ycbcr(ycbcr, rgb, TEST_COLS);
-
     // Y should be 127 (255 in unsigned), Cb and Cr should be ~0
     printf("White: Y=%d, Cb=%d, Cr=%d\n", ycbcr[0], ycbcr[1], ycbcr[2]);
     TEST_ASSERT_INT8_WITHIN(TOLERANCE, 127, ycbcr[0]);   // Y
@@ -84,7 +82,6 @@ TEST(rgb2ycbcr, red)
     // Pure red: RGB = (255,0,0) unsigned = (127,-128,-128) signed
     fill_rgb(rgb, TEST_COLS, 127, -128, -128);
     jpeg_rgb2ycbcr(ycbcr, rgb, TEST_COLS);
-
     // Red should produce positive Cr, negative Cb
     printf("Red: Y=%d, Cb=%d, Cr=%d\n", ycbcr[0], ycbcr[1], ycbcr[2]);
     TEST_ASSERT_TRUE(ycbcr[2] > 50);   // Cr should be strongly positive
@@ -99,7 +96,6 @@ TEST(rgb2ycbcr, green)
     // Pure green: RGB = (0,255,0) unsigned = (-128,127,-128) signed
     fill_rgb(rgb, TEST_COLS, -128, 127, -128);
     jpeg_rgb2ycbcr(ycbcr, rgb, TEST_COLS);
-
     // Green has high Y (luminance), negative Cb and Cr
     printf("Green: Y=%d, Cb=%d, Cr=%d\n", ycbcr[0], ycbcr[1], ycbcr[2]);
     TEST_ASSERT_TRUE(ycbcr[0] > 0);    // Y should be positive (green has high luminance)
@@ -115,7 +111,6 @@ TEST(rgb2ycbcr, blue)
     // Pure blue: RGB = (0,0,255) unsigned = (-128,-128,127) signed
     fill_rgb(rgb, TEST_COLS, -128, -128, 127);
     jpeg_rgb2ycbcr(ycbcr, rgb, TEST_COLS);
-
     // Blue should produce positive Cb, negative Cr
     printf("Blue: Y=%d, Cb=%d, Cr=%d\n", ycbcr[0], ycbcr[1], ycbcr[2]);
     TEST_ASSERT_TRUE(ycbcr[1] > 50);   // Cb should be strongly positive
@@ -130,7 +125,6 @@ TEST(rgb2ycbcr, gray)
     // Mid gray: RGB = (128,128,128) unsigned = (0,0,0) signed
     fill_rgb(rgb, TEST_COLS, 0, 0, 0);
     jpeg_rgb2ycbcr(ycbcr, rgb, TEST_COLS);
-
     // Gray should have Y=0 (128 unsigned), Cb=Cr=0
     printf("Gray: Y=%d, Cb=%d, Cr=%d\n", ycbcr[0], ycbcr[1], ycbcr[2]);
     TEST_ASSERT_INT8_WITHIN(TOLERANCE, 0, ycbcr[0]);   // Y
