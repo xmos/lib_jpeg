@@ -4,6 +4,7 @@ lib_jpeg change log
 UNRELEASED
 ----------
 * TODO: Squash changelog for initial release
+* CHANGED:  Request dual issue explicitly on xs3a so application flags cannot make the library single issue
 
 v1.0.0
 ------

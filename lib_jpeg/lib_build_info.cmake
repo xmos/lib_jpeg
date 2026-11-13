@@ -13,6 +13,10 @@ set(LIB_OPTIONAL_HEADERS jpeg_conf.h)
 set(LIB_COMPILER_FLAGS -Os
                        -g)
 
+if(APP_BUILD_ARCH STREQUAL "xs3a")
+    list(APPEND LIB_COMPILER_FLAGS -mdual-issue)
+endif()
+
 set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS})
 
 XMOS_REGISTER_MODULE()
