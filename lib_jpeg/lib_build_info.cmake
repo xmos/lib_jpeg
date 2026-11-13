@@ -17,7 +17,7 @@ if(APP_BUILD_ARCH STREQUAL "xs3a")
     list(APPEND LIB_COMPILER_FLAGS -mdual-issue)
 endif()
 
-set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS})
+set(LIB_COMPILER_FLAGS_tjpgd_wrapper.c ${LIB_COMPILER_FLAGS} -O3)
 
 XMOS_REGISTER_MODULE()
 

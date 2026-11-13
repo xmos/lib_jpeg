@@ -5,6 +5,7 @@ UNRELEASED
 ----------
 * TODO: Squash changelog for initial release
 * CHANGED:  Request dual issue explicitly on xs3a so application flags cannot make the library single issue
+* CHANGED:  Build the JPEG decoder (``tjpgd_wrapper.c``) at ``-O3``
 
 v1.0.0
 ------
