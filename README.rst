@@ -48,14 +48,14 @@ Known issues
 * Encoder input must be 3-channel RGB or YCbCr.
 * Encoder output quality is fixed at Q50.
 * Decoder output format is RGB888.
-* The xcore.ai decode example decodes ``xmos-sw-ip.jpg`` at half scale for xcore.ai memory use.
+* The XCORE.AI decode example decodes ``xmos-sw-ip.jpg`` at half scale for xcore.ai memory use.
 * Progressive JPEG is not supported by the decoder.
 
 ****************
 Development repo
 ****************
 
-* `lib_jpeg <https://www.github.com/xmos-innovation/lib_jpeg>`_ (https://www.github.com/xmos-innovation/lib_jpeg)
+* `lib_jpeg <https://www.github.com/xmos/lib_jpeg>`_ (https://www.github.com/xmos/lib_jpeg)
 
 **************
 Required tools
@@ -80,4 +80,4 @@ Support
 *******
 
 This package is supported by XMOS Ltd. Issues can be raised against the software at
-`www.xmos.com/support <https://www.xmos.com/support>`_ or using GitHub `issues <https://github.com/xmos-innovation/lib_jpeg/issues>`_.
+`www.xmos.com/support <https://www.xmos.com/support>`_ or using GitHub `issues <https://github.com/xmos/lib_jpeg/issues>`_.
