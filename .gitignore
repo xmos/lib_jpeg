@@ -54,6 +54,9 @@ examples/app_sram/trace.gtkw
 
 # Output
 tests/**/data/
+tests/**/output/
+tests/integration/encode/input/*
+!tests/integration/encode/input/default.png
 **/test.jpg
 **/out.jpg
 **/output.jpg

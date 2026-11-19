@@ -22,3 +22,16 @@ def pytest_addoption(parser):
         default=False,
         help="Run native (host, Linux) binaries instead of xsim",
     )
+
+
+def pytest_terminal_summary(terminalreporter):
+    """Print average PSNR/SSIM recorded by the encode tests (runs in the main process, works with xdist)."""
+    reports = terminalreporter.stats.get("passed", []) + terminalreporter.stats.get("failed", [])
+    props = [dict(r.user_properties) for r in reports if r.when == "call"]
+    props = [p for p in props if "psnr_db" in p]
+    if not props:
+        return
+    avg_psnr = sum(p["psnr_db"] for p in props) / len(props)
+    avg_ssim = sum(p["ssim"] for p in props) / len(props)
+    terminalreporter.write_sep("-", "encode quality")
+    terminalreporter.write_line(f"images: {len(props)}  avg PSNR: {avg_psnr:.2f} dB  avg SSIM: {avg_ssim:.4f}")
