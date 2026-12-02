@@ -39,7 +39,7 @@ pipeline {
         )
         string(
             name: 'LIB_JPEG_TEST_PATH',
-            defaultValue: '/projects/image_datasets/lib_jpeg/',
+            defaultValue: '/projects/jenkins_test_datasets/lib_jpeg/',
             description: 'Path to local or network directory containing test images'
         )
     }
