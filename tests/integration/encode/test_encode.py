@@ -26,11 +26,16 @@ BINARY_NATIVE = CWD / "bin" / "test_encode"  # built with -DBUILD_NATIVE=ON (Lin
 INPUT_DIR = CWD / "input"
 OUTPUT_DIR = CWD / "output"
 
-# TODO this is harcoded, glob a shared foler in projects //
 LIB_JPEG_TEST_PATH = Path(os.getenv("LIB_JPEG_TEST_PATH", INPUT_DIR)).resolve()
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
+TEST_LEVEL_DIRS = {
+    "smoke" : ["","smoke/**/"],
+    "default" : ["","smoke/**/", "default/**/"],
+    "extended" : ["","smoke/**/", "default/**/", "extended/**/*"],
+    }
+TEST_LEVEL_GLOBS = [LIB_JPEG_TEST_PATH.glob(d + "*") for d in TEST_LEVEL_DIRS[os.getenv("TEST_LEVEL", "default")]]
 SAMPLE_IMGS = sorted(
-    p for p in LIB_JPEG_TEST_PATH.rglob("*") if p.suffix.lower() in IMG_EXTS
+    p for glob in TEST_LEVEL_GLOBS for p in glob if p.suffix.lower() in IMG_EXTS
 )
 
 # Fresh output folder at the start of the run (runs at import, before any test starts)
@@ -85,6 +90,7 @@ def run_encode(sample_img, native=False):
     ssim = structural_similarity(ref, out, channel_axis=2, data_range=255)
 
     # 5. Report
+    print(f"\nInput:  {sample_img.filename}")
     print(f"Format: {out_img.format}")
     print(f"Size:   {out_img.size[0]}x{out_img.size[1]}")
     print(f"PSNR:   {psnr:.2f} dB (min {MIN_PSNR_DB} dB)")

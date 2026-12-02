@@ -37,6 +37,11 @@ pipeline {
             name: 'TEST_LEVEL', choices: ['smoke', 'default', 'extended'],
             description: 'The level of test coverage to run'
         )
+        string(
+            name: 'LIB_JPEG_TEST_PATH',
+            defaultValue: '/projects/jenkins_test_datasets/lib_jpeg/',
+            description: 'Path to local or network directory containing test images'
+        )
     }
 
     options {
@@ -71,14 +76,14 @@ pipeline {
                 stage('Examples build') {
                     steps {
                         dir("${REPO_NAME}/examples") {
-                            
+
                             // build xs3, vx4, vx4_xcc
                             xcoreBuildAllArch()
 
                             // build native
                             xcoreBuild(
-                                buildDir: 'build_native', 
-                                cmakeOpts: '-DBUILD_NATIVE=ON', 
+                                buildDir: 'build_native',
+                                cmakeOpts: '-DBUILD_NATIVE=ON',
                                 archiveBins: false
                             )
                         }
