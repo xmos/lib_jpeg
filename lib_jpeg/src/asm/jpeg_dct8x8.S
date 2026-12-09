@@ -3,25 +3,23 @@
 
 #if defined(__XS3A__)
 
-#define FUNCTION_NAME_A     dct8x8_stageA_xs3_asm
-#define NSTACKWORDS_A       34
-#define FUNCTION_NAME_B     dct8x8_stageB_xs3_asm
-#define NSTACKWORDS_B       40
+#define FUNCTION_NAME     dct8x8_stageA_xs3_asm
+#define NSTACKWORDS       34
 
 .text
 .issue_mode dual
-.global FUNCTION_NAME_A
-.type FUNCTION_NAME_A,@function
+.global FUNCTION_NAME
+.type FUNCTION_NAME,@function
 .align 16
-.cc_top FUNCTION_NAME_A.function,FUNCTION_NAME_A
+.cc_top FUNCTION_NAME.function,FUNCTION_NAME
 
-#define STK_BUFF      (NSTACKWORDS_A - 32)
-#define STK_LAST_ROW  (NSTACKWORDS_A - 4) // will point to last row of 16-bit buffered input matrix
+#define STK_BUFF    (NSTACKWORDS - 32)
+#define STK_LAST_ROW  (NSTACKWORDS - 4) // will point to last row of 16-bit buffered input matrix
 
 #define y       r0
 #define x       r1
 #define mat     r2
-#  define _16     mat
+#define _16     mat
 #define buff    r3
 #define count   r4
 #define _32     r5
@@ -34,8 +32,8 @@ vpu_vec_0x01:
   .word 0x01010101,0x01010101,0x01010101,0x01010101
   .word 0x01010101,0x01010101,0x01010101,0x01010101
 
-FUNCTION_NAME_A:
-  dualentsp NSTACKWORDS_A
+FUNCTION_NAME:
+  dualentsp NSTACKWORDS
   std r4, r5, sp[0]
 
 ////// Expand to 16-bits
@@ -111,38 +109,52 @@ FUNCTION_NAME_A:
   { sub count, count, 1         ; vlmaccr buff[0]             }
   { add r11, r11, _32           ; vlsat sat[0]                }
   { add r11, r11, _32           ; vstr y[0]                   }
-  { add y, y, _32               ; bt count, .L_loop_top_A       }
+  { add y, y, _32               ; bt count, .L_loop_top_A     }
 .L_loop_bot_A:
 
   ldd r4, r5, sp[0]
 
 { ldc r0, 15                  ; vgetc r11                   }
 { zext r11, 5                 ;                             } // should zero extend actually be sign extend?
-{ sub r0, r0, r11             ; retsp NSTACKWORDS_A           }
+{ sub r0, r0, r11             ; retsp NSTACKWORDS           }
 
 
-.cc_bottom FUNCTION_NAME_A.function
-.set	FUNCTION_NAME_A.nstackwords,NSTACKWORDS_A
-.globl	FUNCTION_NAME_A.nstackwords
-.set	FUNCTION_NAME_A.maxcores,1
-.globl	FUNCTION_NAME_A.maxcores
-.set	FUNCTION_NAME_A.maxtimers,0
-.globl	FUNCTION_NAME_A.maxtimers
-.set	FUNCTION_NAME_A.maxchanends,0
-.globl	FUNCTION_NAME_A.maxchanends
+.cc_bottom FUNCTION_NAME.function
+.set	FUNCTION_NAME.nstackwords,NSTACKWORDS
+.globl	FUNCTION_NAME.nstackwords
+.set	FUNCTION_NAME.maxcores,1
+.globl	FUNCTION_NAME.maxcores
+.set	FUNCTION_NAME.maxtimers,0
+.globl	FUNCTION_NAME.maxtimers
+.set	FUNCTION_NAME.maxchanends,0
+.globl	FUNCTION_NAME.maxchanends
 .Ltmp0_A:
-	.size	FUNCTION_NAME_A, .Ltmp0_A-FUNCTION_NAME_A
+	.size	FUNCTION_NAME, .Ltmp0_A-FUNCTION_NAME
+
+#undef FUNCTION_NAME
+#undef NSTACKWORDS
+#undef STK_BUFF
+#undef y
+#undef x
+#undef mat
+#undef _16
+#undef buff
+#undef count
+#undef _32
+#undef sat
 
 
+#define FUNCTION_NAME     dct8x8_stageB_xs3_asm
+#define NSTACKWORDS       40
 
 .text
 .issue_mode dual
-.global FUNCTION_NAME_B
-.type FUNCTION_NAME_B,@function
+.global FUNCTION_NAME
+.type FUNCTION_NAME,@function
 .align 16
-.cc_top FUNCTION_NAME_B.function,FUNCTION_NAME_B
+.cc_top FUNCTION_NAME.function,FUNCTION_NAME
 
-#define STK_BUFF      (NSTACKWORDS_B - 32)
+#define STK_BUFF      (NSTACKWORDS - 32)
 
 #define y       r0
 #define x       r1
@@ -156,8 +168,8 @@ FUNCTION_NAME_A:
 .L_vpu_vec_0x0010:
 .short 20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20
 
-FUNCTION_NAME_B:
-  dualentsp NSTACKWORDS_B
+FUNCTION_NAME:
+  dualentsp NSTACKWORDS
   std r4, r5, sp[0]
   std r6, r7, sp[1]
 
@@ -205,20 +217,20 @@ FUNCTION_NAME_B:
   ldd r4, r5, sp[0]
   ldd r6, r7, sp[1]
 
-  retsp NSTACKWORDS_B
+  retsp NSTACKWORDS
 
 
-.cc_bottom FUNCTION_NAME_B.function
-.set	FUNCTION_NAME_B.nstackwords,NSTACKWORDS_B
-.globl	FUNCTION_NAME_B.nstackwords
-.set	FUNCTION_NAME_B.maxcores,1
-.globl	FUNCTION_NAME_B.maxcores
-.set	FUNCTION_NAME_B.maxtimers,0
-.globl	FUNCTION_NAME_B.maxtimers
-.set	FUNCTION_NAME_B.maxchanends,0
-.globl	FUNCTION_NAME_B.maxchanends
+.cc_bottom FUNCTION_NAME.function
+.set	FUNCTION_NAME.nstackwords,NSTACKWORDS
+.globl	FUNCTION_NAME.nstackwords
+.set	FUNCTION_NAME.maxcores,1
+.globl	FUNCTION_NAME.maxcores
+.set	FUNCTION_NAME.maxtimers,0
+.globl	FUNCTION_NAME.maxtimers
+.set	FUNCTION_NAME.maxchanends,0
+.globl	FUNCTION_NAME.maxchanends
 .Ltmp0_B:
-	.size	FUNCTION_NAME_B, .Ltmp0_B-FUNCTION_NAME_B
+	.size	FUNCTION_NAME, .Ltmp0_B-FUNCTION_NAME
 
 #endif //defined(__XS3A__)
 

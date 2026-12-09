@@ -20,7 +20,7 @@ pipeline {
         )
         string(
             name: 'TOOLS_VERSION_VX_XCC',
-            defaultValue: 'slipgate@master:143',
+            defaultValue: 'slipgate@master:145',
             description: 'VX (XTC) tools version'
         )
         string(
