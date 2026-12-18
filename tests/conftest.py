@@ -1,6 +1,22 @@
 # Copyright 2025-2026 XMOS LIMITED.
 # This Software is subject to the terms of the XMOS Public Licence: Version 1.
+import shutil
+from pathlib import Path
+
 import pytest
+
+ENCODE_OUTPUT_DIR = Path(__file__).parent / "integration" / "encode" / "output"
+
+# Test outputs are not tests: don't scan them while collecting
+collect_ignore_glob = ["integration/*/output"]
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_sessionstart(session):
+    """Fresh encode output folder, once per run in the main process (not in each xdist worker)."""
+    if not hasattr(session.config, "workerinput"):
+        shutil.rmtree(ENCODE_OUTPUT_DIR, ignore_errors=True)
+
 
 @pytest.fixture
 def level(request):

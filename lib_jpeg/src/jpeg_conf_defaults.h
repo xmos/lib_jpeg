@@ -59,5 +59,6 @@
 
 /* Bitstream */
 #ifndef JPEG_BITSTREAM_WORDS
-#define JPEG_BITSTREAM_WORDS 256  ///< Encoder bitstream buffer size in 32-bit words (flushed every chunk)
+// One 80x16 chunk needs at most 608 words before 0xFF byte stuffing; 1024 leaves room for stuffing
+#define JPEG_BITSTREAM_WORDS 1024  ///< Encoder bitstream buffer size in 32-bit words (flushed every chunk)
 #endif
