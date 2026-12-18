@@ -4,6 +4,7 @@ lib_jpeg change log
 UNRELEASED
 ----------
 * TODO: Squash changelog for initial release
+* FIXED:    DCT tables private to the encoder, so lib_jpeg links with lib_xcore_math
 * CHANGED:  Request dual issue explicitly on xs3a so application flags cannot make the library single issue
 * CHANGED:  Build the JPEG decoder (``tjpgd_wrapper.c``) at ``-O3``
 

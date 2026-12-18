@@ -5,6 +5,34 @@
 #include "jpeg.h"
 #include "_utils.h"
 
+// ============================================================================
+// DCT matrix (8x8, 16-bit fixed point, scaled by 2^15)
+// C[k][n] = cos(pi*k*(2n+1)/16) * sqrt(2/8) * 32768, with k=0 row scaled by 1/sqrt(2)
+// Padded to 16 columns for VPU alignment (extra 8 zeros unused)
+// Private to this file: lib_xcore_math defines its own (different) dct8_matrix_16bit
+// ============================================================================
+#if defined(__VX4B__)
+// Stage A and B output shifts, per lane (vx4 assembly)
+static WORD_ALIGNED const int16_t dct8_matrix_16bit_shift1[16] = {
+    10, 10, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+static WORD_ALIGNED const int16_t dct8_matrix_16bit_shift2[16] = {
+    20, 20, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+#endif
+
+static WORD_ALIGNED const int16_t dct8_matrix_16bit[8][16] = {
+    { 11585,  11585,  11585,  11585,  11585,  11585,  11585,  11585,  0, 0, 0, 0, 0, 0, 0, 0},
+    { 16069,  13623,   9102,   3196,  -3196,  -9102, -13623, -16069,  0, 0, 0, 0, 0, 0, 0, 0},
+    { 15137,   6270,  -6270, -15137, -15137,  -6270,   6270,  15137,  0, 0, 0, 0, 0, 0, 0, 0},
+    { 13623,  -3196, -16069,  -9102,   9102,  16069,   3196, -13623,  0, 0, 0, 0, 0, 0, 0, 0},
+    { 11585, -11585, -11585,  11585,  11585, -11585, -11585,  11585,  0, 0, 0, 0, 0, 0, 0, 0},
+    {  9102, -16069,   3196,  13623, -13623,  -3196,  16069,  -9102,  0, 0, 0, 0, 0, 0, 0, 0},
+    {  6270, -15137,  15137,  -6270,  -6270,  15137, -15137,   6270,  0, 0, 0, 0, 0, 0, 0, 0},
+    {  3196,  -9102,  13623, -16069,  16069, -13623,   9102,  -3196,  0, 0, 0, 0, 0, 0, 0, 0},
+};
+
 /**
  * @file dct8x8.c
  * @brief Reference C implementation of 8x8 forward DCT using row-column decomposition.
