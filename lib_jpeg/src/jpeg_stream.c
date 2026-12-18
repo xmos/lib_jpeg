@@ -114,11 +114,19 @@ int bitsize(int16_t x)
 static inline size_t max(size_t x, size_t y) { return (((x) > (y)) ? (x) : (y)); }
 static inline size_t min(size_t x, size_t y) { return (((x) < (y)) ? (x) : (y)); }
 
+/** Move to the next bitstream word, never past the end of the buffer */
+static inline void next_word(jpeg_encode_stream_t* s)
+{
+    assert(s->numel + 1 < JPEG_BITSTREAM_WORDS && "Bitstream overflow: increase JPEG_BITSTREAM_WORDS");
+    if (s->numel + 1 < JPEG_BITSTREAM_WORDS) {
+        s->numel++;
+    }
+    s->bit_idx = 8;
+}
+
 /** Push bytes from current_word into bitstream, handling 0xFF byte stuffing */
 void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int stream_wlen)
 {
-    assert(s->numel <= JPEG_BITSTREAM_WORDS);
-
     for (int j = max((word_bits / 8 - 1), 0); j >= 0; j--) {
         uint8_t byte = (uint8_t)(word >> (j * 8));
 
@@ -126,8 +134,7 @@ void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int
             s->bit_idx += min(word_bits, 8);
             s->bitstream[s->numel] |= (uint32_t)(byte << (s->bit_idx - 8));
         } else {
-            s->numel++;
-            s->bit_idx = 8;
+            next_word(s);
             s->bitstream[s->numel] |= (uint32_t)(byte << (s->bit_idx - 8));
         }
 
@@ -136,8 +143,7 @@ void update_bitstream(jpeg_encode_stream_t* s, uint32_t word, int word_bits, int
             if (s->bit_idx <= stream_wlen - 8) {
                 s->bit_idx += 8;
             } else {
-                s->numel++;
-                s->bit_idx = 8;
+                next_word(s);
             }
         }
     }

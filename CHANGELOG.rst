@@ -4,6 +4,8 @@ lib_jpeg change log
 UNRELEASED
 ----------
 * TODO: Squash changelog for initial release
+* FIXED:    Wrong chrominance AC Huffman code (run 15, size 2) that corrupted the encoded image
+* FIXED:    Encoder bitstream buffer overflow on worst-case images (JPEG_BITSTREAM_WORDS 256 -> 1024)
 * CHANGED:  Request dual issue explicitly on xs3a so application flags cannot make the library single issue
 * CHANGED:  Build the JPEG decoder (``tjpgd_wrapper.c``) at ``-O3``
 
