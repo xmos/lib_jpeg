@@ -41,7 +41,7 @@ static void check_table(const JDEC* jd, int id, int is_ac, const uint16_t* codes
 TEST(huffman, codes_match_decoder)
 {
     static uint8_t work[JPEG_DECODE_WORK_SIZE] WORD_ALIGNED;
-    jpeg_encode_t enc;
+    static jpeg_encode_t enc DWORD_ALIGNED;
     JDEC jd;
 
     // Write the JPEG header and let the decoder build its Huffman tables from it
