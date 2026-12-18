@@ -9,7 +9,6 @@ Flow:
   compare(reference.png, output.jpg) -> PSNR and SSIM >= thresholds
 """
 
-import shutil
 import subprocess
 import os
 from pathlib import Path
@@ -38,9 +37,7 @@ SAMPLE_IMGS = sorted(
     p for glob in TEST_LEVEL_GLOBS for p in glob if p.suffix.lower() in IMG_EXTS
 )
 
-# Fresh output folder at the start of the run (runs at import, before any test starts)
-shutil.rmtree(OUTPUT_DIR, ignore_errors=True)
-OUTPUT_DIR.mkdir(exist_ok=True)
+# OUTPUT_DIR is cleared once per run in conftest.py
 
 WIDTH, HEIGHT = 160, 160
 IN_COLS = 80  # lib_jpeg default chunk width
